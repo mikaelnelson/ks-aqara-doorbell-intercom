@@ -122,6 +122,25 @@ public final class SettingsTest {
 
         // Ring on this device: on unless switched off, so installs from before it keep ringing.
         check(new ReolinkPlugin.Settings(new HashMap<>()).ring, true);
+
+        // Ports (#28): the usual ones by default, a whole number from 1 to 65535 when set, the usual one for anything else.
+        ReolinkPlugin.Settings usual = new ReolinkPlugin.Settings(new HashMap<>());
+        check(usual.baichuanPort + " " + usual.rtspPort + " " + usual.onvifPort, "9000 554 8000");
+        Map<String, Object> ports = new HashMap<>();
+        ports.put("rtspPort", 8554.0);
+        ports.put("onvifPort", 0);
+        ports.put("baichuanPort", 70000);
+        ReolinkPlugin.Settings set = new ReolinkPlugin.Settings(ports);
+        check(set.baichuanPort + " " + set.rtspPort + " " + set.onvifPort, "9000 8554 8000");
+        check(ReolinkPlugin.Settings.port(554.5, 554), 554);
+        check(ReolinkPlugin.Settings.port("8554", 554), 554);
+        // Another event port connects anew; another RTSP port only changes the next call.
+        Map<String, Object> onvif = new HashMap<>();
+        onvif.put("onvifPort", 8080);
+        check(usual.sameConnection(new ReolinkPlugin.Settings(onvif)), false);
+        Map<String, Object> rtsp = new HashMap<>();
+        rtsp.put("rtspPort", 8554);
+        check(usual.sameConnection(new ReolinkPlugin.Settings(rtsp)), true);
         check(new ReolinkPlugin.Settings(Collections.<String, Object>singletonMap("ring", false)).ring, false);
 
         System.out.println("SettingsTest passed (" + seen.size() + " choices)");

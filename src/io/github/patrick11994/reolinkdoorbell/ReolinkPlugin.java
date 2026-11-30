@@ -334,7 +334,7 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
             return;
         }
         BaichuanClient[] self = new BaichuanClient[1];  // a replaced client can take up to its timeout to stop: ignore it
-        BaichuanClient client = new BaichuanClient(s.host, 9000, s.username, s.password, new BaichuanClient.Listener() {
+        BaichuanClient client = new BaichuanClient(s.host, s.baichuanPort, s.username, s.password, new BaichuanClient.Listener() {
             private String logged = "";  // each change once: a doorbell that is away fails every few seconds
             private final Set<Integer> otherChannels = new HashSet<>();  // presses on other channels, logged once each
             private boolean answered;  // the doorbell has spoken Baichuan once: a refusal later is a reboot, not a missing port
@@ -344,7 +344,7 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
                 if (connected) answered = baichuanAnswered = true;
                 if (!connected && !answered && s.eventsPath.equals("Automatic") && portClosed(detail)) {
                     // Nothing listens on 9000, as on the Video Doorbell WiFi Gen 2: its presses come over ONVIF (#14).
-                    log("events: the doorbell refuses Baichuan on port 9000 (" + detail + "), so button presses come over ONVIF");
+                    log("events: the doorbell refuses Baichuan on port " + s.baichuanPort + " (" + detail + "), so button presses come over ONVIF");
                     ScheduledExecutorService ticking = ticker;
                     if (ticking != null) ticking.execute(() -> switchToOnvif(self[0]));
                     return;
@@ -463,10 +463,10 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
         connectOnvif(settings);
     }
 
-    /** Button presses over ONVIF: a PullPoint subscription on port 8000. */
+    /** Button presses over ONVIF: a PullPoint subscription on the ONVIF port (8000 unless set otherwise). */
     private synchronized void connectOnvif(Settings s) {
         OnvifEvents[] self = new OnvifEvents[1];
-        OnvifEvents client = new OnvifEvents(s.host, 8000, s.username, s.password, new OnvifEvents.Listener() {
+        OnvifEvents client = new OnvifEvents(s.host, s.onvifPort, s.username, s.password, new OnvifEvents.Listener() {
             private String logged = "";
 
             @Override public void onConnection(boolean connected, String detail) {
@@ -736,10 +736,10 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
             try {
                 h.setupResult(run, "running", t.checking());
                 ConnectionCheck.Result result = !s.channelValid ? new ConnectionCheck.Result(false, t.checkBadChannel())
-                    : headless ? ConnectionCheck.runPresses(s.host, 9000, 8000, s.eventsPath, s.username, s.password, ReolinkPlugin.this::log, t)
-                    : ConnectionCheck.run(s.host, 9000, 554, 8000, s.streamPath, s.videoPath, s.talkPath, s.eventsPath, s.username, s.password, s.channel,
-                    (path, listener) -> path.equals("RTSP") ? new StreamHub(s.host, 554, s.streamPath, s.username, s.password, listener)
-                        : new BaichuanStream(s.host, 9000, s.username, s.password, s.channel, s.streamPath.endsWith("_sub"), listener),
+                    : headless ? ConnectionCheck.runPresses(s.host, s.baichuanPort, s.onvifPort, s.eventsPath, s.username, s.password, ReolinkPlugin.this::log, t)
+                    : ConnectionCheck.run(s.host, s.baichuanPort, s.rtspPort, s.onvifPort, s.streamPath, s.videoPath, s.talkPath, s.eventsPath, s.username, s.password, s.channel,
+                    (path, listener) -> path.equals("RTSP") ? new StreamHub(s.host, s.rtspPort, s.streamPath, s.username, s.password, listener)
+                        : new BaichuanStream(s.host, s.baichuanPort, s.username, s.password, s.channel, s.streamPath.endsWith("_sub"), listener),
                     new ConnectionCheck.Player() {
                         @Override public Boolean canPlay(boolean hevc, int width, int height) {
                             return VideoRenderer.canPlay(hevc ? android.media.MediaFormat.MIMETYPE_VIDEO_HEVC : android.media.MediaFormat.MIMETYPE_VIDEO_AVC, width, height);
@@ -794,7 +794,7 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
     private MediaStream openStream(Settings s, int generation) {
         if (rtspFirst(s)) return rtspStream(s, generation, false);
         final FallbackStream[] fallback = new FallbackStream[1];
-        BaichuanStream baichuan = new BaichuanStream(s.host, 9000, s.username, s.password, s.channel, s.streamPath.endsWith("_sub"), state -> {
+        BaichuanStream baichuan = new BaichuanStream(s.host, s.baichuanPort, s.username, s.password, s.channel, s.streamPath.endsWith("_sub"), state -> {
             if (!state.equals("connecting") && !state.equals("streaming")) log("video: " + state + " (Baichuan)");
             if (state.equals("streaming")) streamDelivers(generation);
             FallbackStream f = fallback[0];
@@ -822,7 +822,7 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
 
     /** fallback: opened because Baichuan brought no picture; once it delivers, Automatic goes to RTSP straight away. */
     private MediaStream rtspStream(Settings s, int generation, boolean fallback) {
-        return new StreamHub(s.host, 554, s.streamPath, s.username, s.password, state -> {
+        return new StreamHub(s.host, s.rtspPort, s.streamPath, s.username, s.password, state -> {
             if (!state.equals("connecting") && !state.equals("streaming")) log("video: " + state);
             if (state.equals("streaming")) streamDelivers(generation);
             if (state.equals("streaming") && fallback && !baichuanVideoFailed) {
@@ -886,7 +886,7 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
             + " (Talk over: " + s.talkPath + ")");
         if (s.talkPath.equals("ONVIF") || (s.talkPath.equals("Automatic") && baichuanTalkRefused)) return onvifTalk(s, generation);
         final FallbackTalk[] fallback = new FallbackTalk[1];
-        BaichuanTalk baichuan = new BaichuanTalk(s.host, 9000, s.username, s.password, s.channel, state -> {
+        BaichuanTalk baichuan = new BaichuanTalk(s.host, s.baichuanPort, s.username, s.password, s.channel, state -> {
             if (!state.equals("connecting") && !state.equals("open")) log("talk: " + state);
             else if (state.equals("open")) log("talk: open over Baichuan");
             if (state.equals("open")) {
@@ -919,7 +919,7 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
     }
 
     private TalkChannel onvifTalk(Settings s, int generation) {
-        return new Backchannel(s.host, 554, s.streamPath, s.username, s.password, state -> {
+        return new Backchannel(s.host, s.rtspPort, s.streamPath, s.username, s.password, state -> {
             if (!state.equals("connecting") && !state.equals("open")) log("talk: " + state);
             else if (state.equals("open")) log("talk: open over ONVIF");
             if (state.equals("open")) talkOpened(generation);
@@ -1341,6 +1341,7 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
         final boolean ring, chime, wakeScreen, speakerAtRing, wakeWordRestore, musicRestore, callMode, pushToTalk;
         final long autoCloseMillis, maxCallMillis;
         final int callVolume, chimeVolume;
+        final int baichuanPort, rtspPort, onvifPort;  // 9000, 554 and 8000 unless the doorbell uses others (#28)
         final int channel;  // behind an NVR, the doorbell's channel there, counted from 0; 0 for a doorbell reached directly
         final boolean channelValid;  // the Channel field held a number from 1 to 99; otherwise channel is 0 and Check says so
         final List<Cards.Card> cards;
@@ -1386,6 +1387,9 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
             int typed = channelNumber(values.get("nvrChannel"));
             channelValid = typed >= 1 && typed <= 99;
             channel = channelValid ? typed - 1 : 0;
+            baichuanPort = port(values.get("baichuanPort"), 9000);
+            rtspPort = port(values.get("rtspPort"), 554);
+            onvifPort = port(values.get("onvifPort"), 8000);
             // RTSP counts channels from 01, as the Reolink app does: channel 2 behind an NVR is h264Preview_02_main.
             streamPath = String.format(Locale.ROOT, "/h264Preview_%02d_", channel + 1) + (string(values, "stream").startsWith("Sub") ? "sub" : "main");
             Object volume = values.get("callVolume");
@@ -1408,7 +1412,15 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
 
         /** Whether the event session can stay: Button presses over picks the session itself, so a change starts a new one. */
         boolean sameConnection(Settings other) {
-            return host.equals(other.host) && username.equals(other.username) && password.equals(other.password) && eventsPath.equals(other.eventsPath);
+            return host.equals(other.host) && username.equals(other.username) && password.equals(other.password) && eventsPath.equals(other.eventsPath)
+                && baichuanPort == other.baichuanPort && onvifPort == other.onvifPort;
+        }
+
+        /** A port setting: a whole number from 1 to 65535, else the doorbell's usual port. */
+        static int port(Object value, int usual) {
+            if (!(value instanceof Number)) return usual;
+            double port = ((Number) value).doubleValue();
+            return port >= 1 && port <= 65535 && port == Math.rint(port) ? (int) port : usual;
         }
 
         /** The Channel field as typed (a number in a text field, or a number from a beta that had a slider); -1 if none. */
