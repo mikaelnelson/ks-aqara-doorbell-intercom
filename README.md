@@ -83,7 +83,6 @@ Or search for `Reolink Doorbell Intercom` in **Settings > Plugin Manager > Brows
 | Doorbell | **Username** / **Password** | A Reolink user on the doorbell. The password is stored as a masked secret. | |
 | Doorbell | **Channel** | Only for a doorbell connected to a Reolink NVR or Home Hub: its channel there, as the Reolink app shows it (or try 1, 2, 3 and so on) | 1 |
 | Doorbell | **Button presses over** | *Automatic* (Baichuan, and ONVIF if the doorbell refuses it), *Baichuan* or *ONVIF*. ONVIF is for doorbells without Reolink's own protocol, such as the Video Doorbell WiFi Gen 2. | Automatic |
-| Doorbell | **RTSP port**, **ONVIF port**, **Baichuan port** | Only if the doorbell uses other ports than the usual ones: RTSP for video over RTSP and talking over ONVIF, ONVIF for button presses over ONVIF, Baichuan (the media port in Reolink's settings) for the rest | 554, 8000, 9000 |
 | Doorbell | **Name** | Shown at the top of the call screen. Empty shows *Front door*. | empty |
 | Doorbell | **Check the doorbell** | Tests button presses, video and talking with your settings, and whether this device can play the video | |
 | Ringing | **Ring on this device** | Off: a press plays no chime, does not wake the screen and does not open the call screen here; Last ring and the *Doorbell pressed* trigger still follow presses. Also a switch in Home Assistant, see [In Home Assistant](#in-home-assistant). | on |
@@ -108,6 +107,7 @@ Or search for `Reolink Doorbell Intercom` in **Settings > Plugin Manager > Brows
 | Call screen | **Call buttons** | The round buttons at the bottom of the call screen, in their order. See [Call buttons](#call-buttons). | Answer, Speaker, Hang up |
 | Call screen | **Cards** | Cards on the call screen. See [Cards](#cards). | none |
 | Call screen | **Landscape column** | On a landscape screen, where the buttons and cards sit in the columns beside the picture: *At the bottom*, *Centred* or *At the top* | At the bottom |
+| Advanced | **RTSP port**, **ONVIF port**, **Baichuan port** | Only if the doorbell uses other ports than the usual ones: RTSP for video over RTSP and talking over ONVIF, ONVIF for button presses over ONVIF, Baichuan (the media port in Reolink's settings) for the rest | 554, 8000, 9000 |
 
 **Actions:**
 
