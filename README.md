@@ -82,7 +82,6 @@ Or search for `Reolink Doorbell Intercom` in **Settings > Plugin Manager > Brows
 | Doorbell | **Doorbell address** | IP address or hostname of the doorbell, or of the NVR it is connected to | |
 | Doorbell | **Username** / **Password** | A Reolink user on the doorbell. The password is stored as a masked secret. | |
 | Doorbell | **Channel** | Only for a doorbell connected to a Reolink NVR or Home Hub: its channel there, as the Reolink app shows it (or try 1, 2, 3 and so on) | 1 |
-| Doorbell | **Button presses over** | *Automatic* (Baichuan, and ONVIF if the doorbell refuses it), *Baichuan* or *ONVIF*. ONVIF is for doorbells without Reolink's own protocol, such as the Video Doorbell WiFi Gen 2. | Automatic |
 | Doorbell | **Name** | Shown at the top of the call screen. Empty shows *Front door*. | empty |
 | Doorbell | **Check the doorbell** | Tests button presses, video and talking with your settings, and whether this device can play the video | |
 | Ringing | **Ring on this device** | Off: a press plays no chime, does not wake the screen and does not open the call screen here; Last ring and the *Doorbell pressed* trigger still follow presses. Also a switch in Home Assistant, see [In Home Assistant](#in-home-assistant). | on |
@@ -95,18 +94,19 @@ Or search for `Reolink Doorbell Intercom` in **Settings > Plugin Manager > Brows
 | Ringing | **Start with the speaker on** | A ring opens the call with the door's sound on and your microphone off, instead of the ring screen. Turning the microphone on answers it. Until then, it closes after **Close the viewer after**, as a ring does. | off |
 | Ringing | **Close the viewer after** | 30 seconds to 5 minutes, or Off. Counts only while it rings untouched. | 1 minute |
 | Ringing | **End a call after** | 5, 10 or 30 minutes, or Off. Counts from Answer, Speaker or opening it by hand, so a forgotten call does not keep the room on the line. | 10 minutes |
-| Video and audio | **Video over** | *Automatic* (Baichuan, and RTSP if Baichuan fails before the first picture), *Baichuan* or *RTSP* | Automatic |
 | Video and audio | **Video** | *Main* (sharp; 2560×1920 on a Video Doorbell PoE) or *Sub* (light; 640×480 there). Pick Sub if the picture stays black. | Main |
 | Video and audio | **Call volume** | How loud the doorbell plays on the panel. The slider on the call screen changes it too. | 70 |
-| Video and audio | **Microphone** | Automatic, or a fixed Android microphone source: Camcorder, Voice communication, Microphone, Voice recognition or Unprocessed | Automatic |
-| Video and audio | **Talk over** | *Automatic* (Baichuan, and ONVIF if the doorbell refuses it), *Baichuan* (about 1 s to the door, 16 kHz) or *ONVIF* (about 2 s, 8 kHz) | Automatic |
 | Video and audio | **Talk mode** | *Hands free* keeps the microphone open during a call. *Push to talk* sends your voice only while you hold the microphone button, and turns the door's sound down meanwhile, so the door cannot hear itself. | Hands free |
-| Video and audio | **Microphone sample rate** | Automatic (16000 Hz, then 48000 Hz, then 8000 Hz), or one fixed rate | Automatic |
-| Video and audio | **Android call mode** | Switches Android to call mode on the loudspeaker during a call, which most devices need for echo cancelling | on |
 | Video and audio | **Language** | Automatic (the panel's Android language), or one of the [translations](#translations) | Automatic |
 | Call screen | **Call buttons** | The round buttons at the bottom of the call screen, in their order. See [Call buttons](#call-buttons). | Answer, Speaker, Hang up |
 | Call screen | **Cards** | Cards on the call screen. See [Cards](#cards). | none |
 | Call screen | **Landscape column** | On a landscape screen, where the buttons and cards sit in the columns beside the picture: *At the bottom*, *Centred* or *At the top* | At the bottom |
+| Advanced | **Button presses over** | *Automatic* (Baichuan, and ONVIF if the doorbell refuses it), *Baichuan* or *ONVIF*. ONVIF is for doorbells without Reolink's own protocol, such as the Video Doorbell WiFi Gen 2. | Automatic |
+| Advanced | **Video over** | *Automatic* (Baichuan, and RTSP if Baichuan fails before the first picture), *Baichuan* or *RTSP* | Automatic |
+| Advanced | **Talk over** | *Automatic* (Baichuan, and ONVIF if the doorbell refuses it), *Baichuan* (about 1 s to the door, 16 kHz) or *ONVIF* (about 2 s, 8 kHz) | Automatic |
+| Advanced | **Microphone** | Automatic, or a fixed Android microphone source: Camcorder, Voice communication, Microphone, Voice recognition or Unprocessed | Automatic |
+| Advanced | **Microphone sample rate** | Automatic (16000 Hz, then 48000 Hz, then 8000 Hz), or one fixed rate | Automatic |
+| Advanced | **Android call mode** | Switches Android to call mode on the loudspeaker during a call, which most devices need for echo cancelling | on |
 | Advanced | **RTSP port**, **ONVIF port**, **Baichuan port** | Only if the doorbell uses other ports than the usual ones: RTSP for video over RTSP and talking over ONVIF, ONVIF for button presses over ONVIF, Baichuan (the media port in Reolink's settings) for the rest | 554, 8000, 9000 |
 
 **Actions:**
