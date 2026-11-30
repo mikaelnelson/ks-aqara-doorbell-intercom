@@ -1420,10 +1420,14 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
                 && baichuanPort == other.baichuanPort && onvifPort == other.onvifPort;
         }
 
-        /** A port setting: a whole number from 1 to 65535, else the doorbell's usual port. */
+        /** A port setting, typed in a text field (a slider cannot hold 1 to 65535): a whole number, else the usual port. */
         static int port(Object value, int usual) {
-            if (!(value instanceof Number)) return usual;
-            double port = ((Number) value).doubleValue();
+            double port;
+            try {
+                port = value instanceof Number ? ((Number) value).doubleValue() : Double.parseDouble(String.valueOf(value).trim());
+            } catch (NumberFormatException notANumber) {
+                return usual;
+            }
             return port >= 1 && port <= 65535 && port == Math.rint(port) ? (int) port : usual;
         }
 

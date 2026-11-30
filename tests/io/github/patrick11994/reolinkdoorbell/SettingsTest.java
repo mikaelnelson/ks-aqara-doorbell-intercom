@@ -127,19 +127,21 @@ public final class SettingsTest {
         ReolinkPlugin.Settings usual = new ReolinkPlugin.Settings(new HashMap<>());
         check(usual.baichuanPort + " " + usual.rtspPort + " " + usual.onvifPort, "9000 554 8000");
         Map<String, Object> ports = new HashMap<>();
-        ports.put("rtspPort", 8554.0);
-        ports.put("onvifPort", 0);
-        ports.put("baichuanPort", 70000);
+        ports.put("rtspPort", " 8554 ");
+        ports.put("onvifPort", "0");
+        ports.put("baichuanPort", "port 9000");
         ReolinkPlugin.Settings set = new ReolinkPlugin.Settings(ports);
         check(set.baichuanPort + " " + set.rtspPort + " " + set.onvifPort, "9000 8554 8000");
         check(ReolinkPlugin.Settings.port(554.5, 554), 554);
-        check(ReolinkPlugin.Settings.port("8554", 554), 554);
+        check(ReolinkPlugin.Settings.port("8554", 554), 8554);
+        check(ReolinkPlugin.Settings.port("70000", 554), 554);
+        check(ReolinkPlugin.Settings.port(null, 554), 554);
         // Another event port connects anew; another RTSP port only changes the next call.
         Map<String, Object> onvif = new HashMap<>();
-        onvif.put("onvifPort", 8080);
+        onvif.put("onvifPort", "8080");
         check(usual.sameConnection(new ReolinkPlugin.Settings(onvif)), false);
         Map<String, Object> rtsp = new HashMap<>();
-        rtsp.put("rtspPort", 8554);
+        rtsp.put("rtspPort", "8554");
         check(usual.sameConnection(new ReolinkPlugin.Settings(rtsp)), true);
         check(new ReolinkPlugin.Settings(Collections.<String, Object>singletonMap("ring", false)).ring, false);
 
