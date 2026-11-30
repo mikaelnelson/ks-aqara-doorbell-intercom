@@ -36,6 +36,8 @@ public final class OnvifEvents {
         void onConnection(boolean connected, String detail);
         /** The Visitor state, from every message that carries it. */
         void onVisitor(boolean visitor);
+        /** An event whose topic or values changed since the last of that topic, such as "Motion: IsMotion=true" (#26). */
+        default void onEvent(String description) {}
     }
 
     static final String EVENTS = "http://www.onvif.org/ver10/events/wsdl";
@@ -43,6 +45,8 @@ public final class OnvifEvents {
     private static final Pattern MESSAGE = Pattern.compile("<(?:\\w+:)?NotificationMessage\\b.*?</(?:\\w+:)?NotificationMessage>", Pattern.DOTALL);
     private static final Pattern TOPIC = Pattern.compile("<(?:\\w+:)?Topic\\b[^>]*>\\s*([^<]*?)\\s*</");
     private static final Pattern STATE = Pattern.compile("<(?:\\w+:)?SimpleItem\\b[^>]*Name=\"State\"[^>]*Value=\"(\\w+)\"|<(?:\\w+:)?SimpleItem\\b[^>]*Value=\"(\\w+)\"[^>]*Name=\"State\"");
+    private static final Pattern ITEM = Pattern.compile("<(?:\\w+:)?SimpleItem\\b([^>]*)>");
+    private static final Pattern NAME = Pattern.compile("\\bName=\"([^\"]*)\""), VALUE = Pattern.compile("\\bValue=\"([^\"]*)\"");
     private static final Pattern CURRENT = Pattern.compile("<(?:\\w+:)?CurrentTime>([^<]+)<");
     private static final Pattern TERMINATION = Pattern.compile("<(?:\\w+:)?TerminationTime>([^<]+)<");
     private static final Pattern CHALLENGE = Pattern.compile("(\\w+)=\"?([^\",]*)\"?");
@@ -58,6 +62,7 @@ public final class OnvifEvents {
     private Thread thread;
     private Map<String, String> challenge;  // the doorbell's digest challenge, kept: its nonce holds across connections
     private int nonceCount;
+    private final Map<String, String> lastEvents = new java.util.HashMap<>();  // per topic, what was last told (session thread)
     long firstRetry = 5_000;  // set before start(); tests shorten them
     long maxRetry = 60_000;
     int pullSeconds = 50;  // under the subscription's 120 s, with time to renew between pulls
@@ -164,6 +169,9 @@ public final class OnvifEvents {
             while (message.find()) {
                 Boolean visitor = visitor(message.group());
                 if (visitor != null) listener.onVisitor(visitor);
+                String description = describe(message.group());
+                String topic = description.split(":", 2)[0];
+                if (!description.equals(lastEvents.put(topic, description))) listener.onEvent(description);
             }
             // The subscription ends at its TerminationTime, on the doorbell's own clock: renew it before the next pull
             // could outlast it.
@@ -173,6 +181,19 @@ public final class OnvifEvents {
                     "<Renew xmlns=\"http://docs.oasis-open.org/wsn/b-2\"><TerminationTime>PT120S</TerminationTime></Renew>", 10_000);
             }
         }
+    }
+
+    /** One notification as its topic's last part and its items: "Visitor: State=true", or "no topic" when it has none. */
+    static String describe(String message) {
+        Matcher topic = TOPIC.matcher(message);
+        String name = topic.find() ? topic.group(1) : "no topic";
+        StringBuilder text = new StringBuilder(name.substring(name.lastIndexOf('/') + 1).replaceAll("^\\w+:", "")).append(':');
+        Matcher item = ITEM.matcher(message);
+        while (item.find()) {
+            Matcher key = NAME.matcher(item.group(1)), value = VALUE.matcher(item.group(1));
+            if (key.find() && value.find()) text.append(' ').append(key.group(1)).append('=').append(value.group(1));
+        }
+        return text.append(" (").append(name).append(')').toString();
     }
 
     /** The Visitor state in one notification, or null for any other event. */

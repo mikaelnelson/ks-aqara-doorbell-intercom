@@ -481,6 +481,10 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
                 status(connected ? t.connectedTo(s.name(t)) : t.doorbellProblem(shown), !connected && !connecting);
             }
 
+            @Override public void onEvent(String description) {
+                log("events: ONVIF " + description);  // every kind of event, so a press under another name shows (#26)
+            }
+
             @Override public void onVisitor(boolean visitor) {
                 RingController c = controller;
                 if (c == null || onvifEvents != self[0]) return;

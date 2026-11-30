@@ -43,6 +43,11 @@ public final class OnvifEventsTest {
         check(OnvifEvents.visitor(VISITOR_TRUE), true);
         check(OnvifEvents.visitor(VISITOR_FALSE), false);
         check(OnvifEvents.visitor(PEOPLE) == null, true);
+        // What the log shows of each event (#26): the topic's last part and every item, with the whole topic after it.
+        check(OnvifEvents.describe(VISITOR_TRUE), "Visitor: Source=000 State=true (tns1:RuleEngine/MyRuleDetector/Visitor)");
+        check(OnvifEvents.describe(PEOPLE), "PeopleDetect: State=true (tns1:RuleEngine/MyRuleDetector/PeopleDetect)");
+        check(OnvifEvents.describe("<tt:NotificationMessage><tt:SimpleItem Value=\"1\" Name=\"Ring\"/></tt:NotificationMessage>"),
+            "no topic: Ring=1 (no topic)");
         check(OnvifEvents.secondsLeft("<tev:CurrentTime>2026-11-11T18:33:26Z</tev:CurrentTime><tev:TerminationTime>2026-11-11T18:35:26Z</tev:TerminationTime>"), 120L);
         check(OnvifEvents.secondsLeft("<x/>"), 0L);
         check(OnvifEvents.path("http://192.168.178.82:8000/onvif/PullSubManager?Idx=967911442"), "/onvif/PullSubManager?Idx=967911442");
