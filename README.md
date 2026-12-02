@@ -68,7 +68,7 @@ Or search for `Reolink Doorbell Intercom` in **Settings > Plugin Manager > Brows
 
 ## Setup
 
-1. In the Reolink app, create a **separate user** for the panel. A normal (non-admin) user is enough for button presses, video and talking.
+1. In the Reolink app, create a **separate user** for the panel under **User management**. A normal (non-admin) user is enough for button presses, video and talking. If the app shows **Share Device** instead of User management, use the doorbell's own login: **admin** and the doorbell's password. A Share Device login does not work.
 2. Enable the plugin, and fill in **Doorbell address**, **Username** and **Password**.
 3. Press **Check**. It should say that button presses, video and talking all work. If not, it tells you what to change.
 4. Optional: under **Actions**, open **Open** and turn on **Show in kiosk menu**. You can then look outside from the menu.
@@ -234,6 +234,7 @@ The call screen, the messages, the readings and the Check button's results can b
 | Hrvatski | 92% (82 of 89) | – | [`hr.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/hr.properties) |
 | Italiano | 93% (83 of 89) | – | [`it.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/it.properties) |
 | Polski | 100% (89 of 89) | – | [`pl.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/pl.properties) |
+| Español | 100% (89 of 89) | – | [`es.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/es.properties) |
 | 中文（中国大陆） | 100% (89 of 89) | – | [`zh-CN.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/zh-CN.properties) |
 
 <!-- /translations -->
