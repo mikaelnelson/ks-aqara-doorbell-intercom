@@ -5,6 +5,7 @@ import android.content.Context;
 import android.view.Surface;
 import android.view.View;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -233,7 +234,7 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
         publishControls();
         if (previous == null || !previous.sameConnection(settings)) connect();
         if (viewerOpen) {
-            followCards(settings.cards);
+            followCards(settings);
             DoorbellView v = view;
             Settings now = settings;
             if (v != null) v.post(() -> {
@@ -525,7 +526,7 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
         startStream();
         viewerOpen = true;
         fireTrigger("callScreenOpened");
-        followCards(settings.cards);
+        followCards(settings);
         h.showOverlay(OVERLAY, OverlaySpec.fullScreen().onTop(true).closeOnBack(true), new OverlayFactory() {
             @Override public View create(Context context, KsTheme theme) {
                 RingController c = controller;
@@ -598,6 +599,13 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
     }
 
     // The cards
+
+    /** The cards' and call buttons' entities (#33). */
+    private void followCards(Settings s) {
+        List<Cards.Card> all = new ArrayList<>(s.cards);
+        all.addAll(s.callButtons);
+        followCards(all);
+    }
 
     /** Follows exactly the cards' entities; KS sends each one's current state first, then every change. */
     private void followCards(List<Cards.Card> cards) {

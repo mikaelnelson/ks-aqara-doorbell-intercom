@@ -101,6 +101,8 @@ final class DoorbellView extends FrameLayout {
     // The call buttons in the user's order: the viewer's own and the user's own actions (Cards.parseCallButtons).
     private List<Cards.Card> callButtons = Cards.DEFAULT_CALL_BUTTONS;
     private final List<CardHolder> callHolders = new ArrayList<>();
+    private CardHolder asking;  // the card or button whose Ask to confirm question shows, with its scrim
+    private View askScrim;
     // The call buttons scroll as a last resort, on their own, never moving among the cards: sideways in a row, up and
     // down in the landscape column. Until then they shrink, so all of them show as long as they can.
     private final android.widget.HorizontalScrollView buttonRow;
@@ -1391,11 +1393,13 @@ final class DoorbellView extends FrameLayout {
     /** A Home Assistant entity's new snapshot, from the plugin's subscription. */
     void entityChanged(String entityId, Map<?, ?> snapshot) {
         snapshots.put(entityId, snapshot);
-        for (CardHolder holder : cardHolders) {
-            if (!holder.card.entityId.equals(entityId)) continue;
-            // The new state is the answer to a running action: no flash of the old one in between.
-            if (RUNNING.equals(holder.feedback)) holder.feedback(null);
-            else holder.render();
+        for (List<CardHolder> holders : java.util.Arrays.asList(cardHolders, callHolders)) {
+            for (CardHolder holder : holders) {
+                if (!holder.card.entityId.equals(entityId)) continue;
+                // The new state is the answer to a running action: no flash of the old one in between.
+                if (RUNNING.equals(holder.feedback)) holder.feedback(null);
+                else holder.render();
+            }
         }
     }
 
@@ -1548,6 +1552,7 @@ final class DoorbellView extends FrameLayout {
         final boolean round;  // round: no label or state inside, feedback goes to the hint
         private String feedback;
         private final Runnable clearFeedback = () -> feedback(null);
+        private long tappedAt = -1;  // Double tap: when the first tap came, -1 for none
 
         /** sizePx: a round one's size, which scales its icon as the call buttons' (0 keeps the icon's own size). */
         CardHolder(Context context, Cards.Card card, boolean round, int sizePx, boolean captioned) {
@@ -1618,11 +1623,30 @@ final class DoorbellView extends FrameLayout {
 
         private void listen(Cards.Card card) {
             if (!card.action) return;
-            if (card.confirm) {
-                root.hold = () -> safely(() -> callback.cardPressed(card));
-                root.tooShort = () -> feedback(DoorbellView.this.texts.holdToRun());
-            } else {
-                root.setOnClickListener(v -> safely(() -> callback.cardPressed(card)));
+            Runnable run = () -> safely(() -> callback.cardPressed(card));
+            switch (card.confirm) {
+                case HOLD:
+                    root.hold = run;
+                    root.tooShort = () -> feedback(DoorbellView.this.texts.holdToRun());
+                    break;
+                case DOUBLE_TAP:
+                    // The second tap within the hint's time runs it: the hint tells a guest what the first did.
+                    root.setOnClickListener(v -> {
+                        long now = android.os.SystemClock.uptimeMillis();
+                        if (tappedAt >= 0 && now - tappedAt <= FEEDBACK_MILLIS) {
+                            tappedAt = -1;
+                            run.run();
+                        } else {
+                            tappedAt = now;
+                            feedback(DoorbellView.this.texts.tapAgainToRun());
+                        }
+                    });
+                    break;
+                case ASK:
+                    root.setOnClickListener(v -> ask(this, run));
+                    break;
+                default:
+                    root.setOnClickListener(v -> run.run());
             }
         }
 
@@ -1632,7 +1656,8 @@ final class DoorbellView extends FrameLayout {
             if (round) {
                 // Not by colour alone: an active state (on, locked, armed) fills the circle, an inactive one is a ring.
                 // A fixed colour fills it always.
-                boolean fixed = card.color != 0;
+                // A call button with a State takes the state's colour while it has one, its own otherwise.
+                boolean fixed = card.color != 0 && !(card.stateColor && look.tint != Cards.Tint.NONE);
                 boolean active = fixed || look.tint != Cards.Tint.NONE;
                 int fill = fixed ? card.color : accent;
                 circle.setColor(active ? fill : 0xB3202124);
@@ -1679,7 +1704,71 @@ final class DoorbellView extends FrameLayout {
         void cancel() {
             root.removeCallbacks(clearFeedback);
             root.cancelHold();
+            tappedAt = -1;
+            if (asking == this) dismissAsk();
         }
+    }
+
+    /**
+     * Ask to confirm (#33): a question over the viewer, such as "Open the gate?", with Cancel and Run. A tap beside it
+     * cancels, as in Home Assistant; rebuilding the cards or buttons takes it away with its card.
+     */
+    private void ask(CardHolder holder, Runnable run) {
+        dismissAsk();
+        Context context = getContext();
+        FrameLayout scrim = new FrameLayout(context);
+        scrim.setBackgroundColor(0x99000000);
+        scrim.setClickable(true);
+        scrim.setOnClickListener(v -> dismissAsk());
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setClickable(true);  // a tap on the box itself is no tap beside it
+        box.setPadding(theme.px(24), theme.px(24), theme.px(24), theme.px(16));
+        GradientDrawable background = new GradientDrawable();
+        background.setCornerRadius(theme.px(theme.radiusCard()));
+        background.setColor(0xF2202124);
+        box.setBackground(background);
+        String label = Cards.look(holder.card, snapshots.get(holder.card.entityId), texts).label;
+        TextView question = new TextView(context);
+        theme.styleText(question, 18, 500, "onSurface");
+        question.setTextColor(Color.WHITE);
+        question.setText(holder.card.confirmText.isEmpty() ? texts.confirmQuestion(label) : holder.card.confirmText);
+        box.addView(question);
+        LinearLayout choices = new LinearLayout(context);
+        choices.setOrientation(LinearLayout.HORIZONTAL);
+        choices.setGravity(Gravity.END);
+        TextView cancel = new TextView(context);
+        theme.stylePill(cancel, false);
+        cancel.setTextColor(Color.WHITE);
+        cancel.setText(texts.confirmCancel());
+        cancel.setOnClickListener(v -> dismissAsk());
+        TextView yes = new TextView(context);
+        theme.stylePill(yes, true);
+        yes.setText(texts.confirmRun());
+        yes.setOnClickListener(v -> {
+            dismissAsk();
+            run.run();
+        });
+        choices.addView(cancel);
+        LinearLayout.LayoutParams yesParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        yesParams.leftMargin = theme.px(8);
+        choices.addView(yes, yesParams);
+        LinearLayout.LayoutParams choicesParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        choicesParams.topMargin = theme.px(20);
+        box.addView(choices, choicesParams);
+        FrameLayout.LayoutParams boxParams = new FrameLayout.LayoutParams(Math.min(theme.px(400), Math.max(0, getWidth() - theme.px(32))),
+            LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        scrim.addView(box, boxParams);
+        scrim.setElevation(theme.px(24));  // over the controls, whatever their own elevation
+        addView(scrim, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        asking = holder;
+        askScrim = scrim;
+    }
+
+    private void dismissAsk() {
+        if (askScrim != null) removeView(askScrim);
+        askScrim = null;
+        asking = null;
     }
 
     /** A card that runs only when held: a fill sweeps across it, and lifting the finger early cancels. */
@@ -1785,6 +1874,7 @@ final class DoorbellView extends FrameLayout {
     @Override public boolean onInterceptTouchEvent(MotionEvent event) {
         if (event.getActionMasked() != MotionEvent.ACTION_DOWN) return false;
         safely(callback::touched);
+        if (askScrim != null) return false;  // the question takes the touch, not the controls behind it
         if (inside(close, event)) return false;  // the way out works at once, even with the controls hidden
         if (controlsHidden) {
             // Like FaceTime: the first tap only brings the controls back, a second one on End call hangs up.

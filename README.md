@@ -151,11 +151,12 @@ The list starts with the call screen's own three buttons: **Answer / Microphone*
 | Field | What it does |
 |---|---|
 | **Label** | Shown below the button |
-| **Icon** | Any Material Design icon |
+| **Icon** | Any Material Design icon. Empty follows the State, if there is one. |
+| **State** | A Home Assistant entity, such as `lock.front_door` or `cover.gate`. Optional: the button then takes its state's colour, as cards do (below), and its own colour while the state has none. |
 | **Action** | What a tap does, picked with the same chooser as Gestures |
 | **Button colour** | The button's colour |
 | **Show** | *Always*, *While ringing* or *In a call* (which counts listening with Speaker too) |
-| **Hold to run** | Runs the action only after you hold the button for a moment, for a door or a gate |
+| **Protect from stray taps** | The action needs more than a tap, for a door or a gate. **Confirm style** picks how: *Hold to run* (hold the button for a moment), *Ask to confirm* (a question with Cancel and Run, which guests understand at once; **Question** sets its text, such as *Open the gate?*) or *Double tap* (tap it twice) |
 
 Leave out Answer and Speaker for a screen that only shows who is at the door. Without Hang up, a small close button shows in the top corner instead, with the countdown of **Close the viewer after** around it. When there are more buttons than fit, they get smaller first; only then does their row (or, in landscape, their part of the column) scroll.
 
@@ -169,7 +170,7 @@ Each card has these fields. It needs an action, an entity or both.
 | **Icon** | Any Material Design icon. Empty follows the entity and its state, the way Home Assistant shows it. |
 | **State** | A Home Assistant entity whose live state the card shows, such as `light.porch`, `lock.front_door` or `alarm_control_panel.home`. Optional. |
 | **Action** | What a tap does, picked with the same chooser as Gestures: a Home Assistant service, script or automation, a dashboard view, and the rest. Optional: without one, the card only shows the state. |
-| **Hold to run** | Runs the action only after you hold the card for a moment, for a door or a gate |
+| **Protect from stray taps** | The action needs more than a tap, for a door or a gate. **Confirm style** picks how: *Hold to run* (hold the card for a moment), *Ask to confirm* (a question with Cancel and Run, which guests understand at once; **Question** sets its text, such as *Open the gate?*) or *Double tap* (tap it twice) |
 | **Style** | *Tile* shows the label and the state. *Button* is round, like the call buttons, with the label below it. |
 | **Colour** | *Follow the state* (below), or *Fixed colour* with a colour you pick |
 | **Show** | *Always*, *While ringing* or *In a call* (which counts listening with Speaker too) |
@@ -227,15 +228,15 @@ The call screen, the messages, the readings and the Check button's results can b
 
 | Language | Translated | Out of date | File |
 | --- | --- | --- | --- |
-| Nederlands | 100% (91 of 91) | – | [`nl.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/nl.properties) |
-| Português (Brasil) | 97% (89 of 91) | – | [`pt-BR.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/pt-BR.properties) |
-| Deutsch | 42% (39 of 91) | – | [`de.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/de.properties) |
-| Français | 97% (89 of 91) | – | [`fr.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/fr.properties) |
-| Hrvatski | 90% (82 of 91) | – | [`hr.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/hr.properties) |
-| Italiano | 91% (83 of 91) | – | [`it.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/it.properties) |
-| Polski | 97% (89 of 91) | – | [`pl.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/pl.properties) |
-| Español | 97% (89 of 91) | – | [`es.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/es.properties) |
-| 中文（中国大陆） | 97% (89 of 91) | – | [`zh-CN.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/zh-CN.properties) |
+| Nederlands | 100% (96 of 96) | – | [`nl.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/nl.properties) |
+| Português (Brasil) | 92% (89 of 96) | – | [`pt-BR.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/pt-BR.properties) |
+| Deutsch | 40% (39 of 96) | – | [`de.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/de.properties) |
+| Français | 92% (89 of 96) | – | [`fr.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/fr.properties) |
+| Hrvatski | 85% (82 of 96) | – | [`hr.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/hr.properties) |
+| Italiano | 86% (83 of 96) | – | [`it.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/it.properties) |
+| Polski | 92% (89 of 96) | – | [`pl.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/pl.properties) |
+| Español | 92% (89 of 96) | – | [`es.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/es.properties) |
+| 中文（中国大陆） | 92% (89 of 96) | – | [`zh-CN.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/zh-CN.properties) |
 
 <!-- /translations -->
 

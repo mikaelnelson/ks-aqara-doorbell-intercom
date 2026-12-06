@@ -163,6 +163,11 @@ final class Texts {
     // Cards
     String cardAction() { return get("cardAction"); }
     String holdToRun() { return get("holdToRun"); }
+    String doubleTapToRun() { return get("doubleTapToRun"); }
+    String tapAgainToRun() { return get("tapAgainToRun"); }
+    String confirmQuestion(String label) { return format("confirmQuestion", "label", label); }
+    String confirmCancel() { return get("confirmCancel"); }
+    String confirmRun() { return get("confirmRun"); }
     String cardDone() { return get("cardDone"); }
     String cardFailed() { return get("cardFailed"); }
     String cardsNeedNewerKs() { return get("cardsNeedNewerKs"); }

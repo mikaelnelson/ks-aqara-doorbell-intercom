@@ -42,11 +42,14 @@
       "fields": [
         {"key": "button", "type": "select", "title": "Button", "default": "Action", "options": ["Answer / Microphone", "Speaker", "Hang up / End call", "Action"]},
         {"key": "label", "type": "string", "title": "Label", "description": "Shown below the button.", "visibleWhen": {"key": "button", "equals": "Action"}},
-        {"key": "icon", "type": "icon", "title": "Icon", "visibleWhen": {"key": "button", "equals": "Action"}},
+        {"key": "icon", "type": "icon", "title": "Icon", "description": "Empty follows the State, if there is one.", "visibleWhen": {"key": "button", "equals": "Action"}},
+        {"key": "entity", "type": "entity", "title": "State", "description": "A Home Assistant entity, such as a lock or a gate. Optional: the button then takes the colour of its state, such as green when locked and red when unlocked.", "visibleWhen": {"key": "button", "equals": "Action"}},
         {"key": "action", "type": "action", "title": "Action", "default": {}, "description": "What a tap does.", "visibleWhen": {"key": "button", "equals": "Action"}},
         {"key": "color", "type": "color", "title": "Button colour", "default": "#5F6368", "visibleWhen": {"key": "button", "equals": "Action"}},
         {"key": "show", "type": "select", "title": "Show", "default": "Always", "options": ["Always", "While ringing", "In a call"], "description": "In a call also counts listening with Speaker.", "visibleWhen": {"key": "button", "equals": "Action"}},
-        {"key": "confirm", "type": "boolean", "title": "Hold to run", "default": false, "description": "Runs the action only after holding the button for a moment, so it cannot be tapped by accident. For a door or a gate.", "visibleWhen": {"key": "button", "equals": "Action"}}
+        {"key": "confirm", "type": "boolean", "title": "Protect from stray taps", "default": false, "description": "The action needs more than a tap, so it cannot run by accident. For a door or a gate.", "visibleWhen": {"key": "button", "equals": "Action"}},
+        {"key": "confirmStyle", "type": "select", "title": "Confirm style", "default": "Hold to run", "options": ["Hold to run", "Ask to confirm", "Double tap"], "description": "Hold to run: hold the button for a moment. Ask to confirm: a question with Cancel and Run, which guests understand at once. Double tap: tap it twice.", "visibleWhen": {"key": "confirm", "equals": true}},
+        {"key": "confirmText", "type": "string", "title": "Question", "description": "Asked before the action runs, such as Open the gate? Empty asks Run, followed by the label.", "visibleWhen": {"key": "confirmStyle", "equals": "Ask to confirm"}}
       ]},
     {"key": "cards", "type": "list", "title": "Cards", "group": "Call screen", "addTitle": "Add card", "default": [], "description": "Cards in the viewer, above the call buttons: each runs an action you choose, such as a Home Assistant service to open the door or toggle a light, and can show the live state of a Home Assistant entity. More than fit scroll.",
       "row": {"title": "label", "subtitle": ["entity", "action"], "icon": "icon"},
@@ -55,7 +58,9 @@
         {"key": "icon", "type": "icon", "title": "Icon", "description": "Empty follows the entity, the way Home Assistant shows it."},
         {"key": "entity", "type": "entity", "title": "State", "description": "A Home Assistant entity whose state the card shows, such as a light, a lock or an alarm. Optional."},
         {"key": "action", "type": "action", "title": "Action", "default": {}, "description": "What a tap does. Optional: without one the card only shows the state."},
-        {"key": "confirm", "type": "boolean", "title": "Hold to run", "default": false, "description": "Runs the action only after holding the card for a moment, so it cannot be tapped by accident. For a door or a gate."},
+        {"key": "confirm", "type": "boolean", "title": "Protect from stray taps", "default": false, "description": "The action needs more than a tap, so it cannot run by accident. For a door or a gate."},
+        {"key": "confirmStyle", "type": "select", "title": "Confirm style", "default": "Hold to run", "options": ["Hold to run", "Ask to confirm", "Double tap"], "description": "Hold to run: hold the card for a moment. Ask to confirm: a question with Cancel and Run, which guests understand at once. Double tap: tap it twice.", "visibleWhen": {"key": "confirm", "equals": true}},
+        {"key": "confirmText", "type": "string", "title": "Question", "description": "Asked before the action runs, such as Open the gate? Empty asks Run, followed by the label.", "visibleWhen": {"key": "confirmStyle", "equals": "Ask to confirm"}},
         {"key": "style", "type": "select", "title": "Style", "default": "Tile", "options": ["Tile", "Button"], "description": "Tile shows the label and the state. Button is round, like the call buttons, with the label below it."},
         {"key": "colorMode", "type": "select", "title": "Colour", "default": "Follow the state", "options": ["Follow the state", "Fixed colour"], "description": "Follow the state colours the card the way Home Assistant does, such as amber for a light that is on."},
         {"key": "color", "type": "color", "title": "Card colour", "default": "#2E7D32", "visibleWhen": {"key": "colorMode", "equals": "Fixed colour"}},

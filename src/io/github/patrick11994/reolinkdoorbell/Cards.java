@@ -23,23 +23,29 @@ final class Cards {
     /** When a card or button shows. */
     enum Show { ALWAYS, RINGING, CALL }
 
+    /** How a protected action asks to be sure (#33): Protect from stray taps on, then Confirm style; NONE runs on a tap. */
+    enum Confirm { NONE, HOLD, ASK, DOUBLE_TAP }
+
     /** One card or call button as the user set it up; row is its place in its list, which runAction names. */
     static final class Card {
         final String list;
         final int row;
         final Role role;
         final String label, icon, entityId;
-        final boolean action, confirm;
+        final boolean action;
+        final Confirm confirm;
+        final String confirmText;  // Ask to confirm's question; empty asks about the label
         final boolean button;  // the Button style: round, like the call buttons, instead of a tile
         final int color;  // a fixed colour, 0xAARRGGBB; 0 follows the entity's state
+        final boolean stateColor;  // a call button with a State: the state's colour while it has one, else color
         final Show show;
 
-        Card(int row, String label, String icon, String entityId, boolean action, boolean confirm) {
-            this(CARDS, row, Role.CARD, label, icon, entityId, action, confirm, false, 0, Show.ALWAYS);
+        Card(int row, String label, String icon, String entityId, boolean action, boolean hold) {
+            this(CARDS, row, Role.CARD, label, icon, entityId, action, hold ? Confirm.HOLD : Confirm.NONE, "", false, 0, false, Show.ALWAYS);
         }
 
-        Card(String list, int row, Role role, String label, String icon, String entityId, boolean action, boolean confirm, boolean button,
-             int color, Show show) {
+        Card(String list, int row, Role role, String label, String icon, String entityId, boolean action, Confirm confirm, String confirmText,
+             boolean button, int color, boolean stateColor, Show show) {
             this.list = list;
             this.row = row;
             this.role = role;
@@ -48,8 +54,10 @@ final class Cards {
             this.entityId = entityId;
             this.action = action;
             this.confirm = confirm;
+            this.confirmText = confirmText;
             this.button = button;
             this.color = color;
+            this.stateColor = stateColor;
             this.show = show;
         }
 
@@ -72,7 +80,8 @@ final class Cards {
 
         /** Everything the viewer draws from, so it can tell a settings save that changed nothing here. */
         String key() {
-            return list + "|" + row + "|" + role + "|" + label + "|" + icon + "|" + entityId + "|" + action + "|" + confirm + "|" + button + "|" + color + "|" + show;
+            return list + "|" + row + "|" + role + "|" + label + "|" + icon + "|" + entityId + "|" + action + "|" + confirm + "|" + confirmText + "|" + button + "|" + color
+                + "|" + stateColor + "|" + show;
         }
     }
 
@@ -108,8 +117,8 @@ final class Cards {
             boolean hasAction = action instanceof Map && !((Map<?, ?>) action).isEmpty();
             String entity = text(row.get("entity"));
             if (!hasAction && entity.isEmpty()) continue;
-            cards.add(new Card(CARDS, i, Role.CARD, text(row.get("label")), text(row.get("icon")), entity, hasAction, Boolean.TRUE.equals(row.get("confirm")),
-                text(row.get("style")).startsWith("Button"), color(row), show(row)));
+            cards.add(new Card(CARDS, i, Role.CARD, text(row.get("label")), text(row.get("icon")), entity, hasAction, confirm(row), text(row.get("confirmText")),
+                text(row.get("style")).startsWith("Button"), color(row), false, show(row)));
         }
         return Collections.unmodifiableList(cards);
     }
@@ -119,7 +128,7 @@ final class Cards {
         builtIn(0, Role.ANSWER), builtIn(1, Role.SPEAKER), builtIn(2, Role.HANG_UP)));
 
     private static Card builtIn(int row, Role role) {
-        return new Card(CALL_BUTTONS, row, role, "", "", "", false, false, true, 0, Show.ALWAYS);
+        return new Card(CALL_BUTTONS, row, role, "", "", "", false, Confirm.NONE, "", true, 0, false, Show.ALWAYS);
     }
 
     /**
@@ -138,13 +147,16 @@ final class Cards {
             String kind = text(row.get("button"));
             Role role = kind.startsWith("Answer") ? Role.ANSWER : kind.startsWith("Speaker") ? Role.SPEAKER : kind.startsWith("Hang up") ? Role.HANG_UP : Role.CARD;
             if (role != Role.CARD) {
-                if (seen.add(role)) buttons.add(new Card(CALL_BUTTONS, i, role, "", "", "", false, false, true, 0, Show.ALWAYS));
+                if (seen.add(role)) buttons.add(builtIn(i, role));
                 continue;
             }
             Object action = row.get("action");
             if (!(action instanceof Map) || ((Map<?, ?>) action).isEmpty()) continue;  // a button of one's own needs something to do
-            buttons.add(new Card(CALL_BUTTONS, i, Role.CARD, text(row.get("label")), text(row.get("icon")), "", true, Boolean.TRUE.equals(row.get("confirm")),
-                true, hex(text(row.get("color")), 0xFF5F6368), show(row)));  // no state to follow: always its own colour
+            // With a State, the button takes the state's colour while it has one (green for locked, red for open) and
+            // its own colour otherwise (#33).
+            String entity = text(row.get("entity"));
+            buttons.add(new Card(CALL_BUTTONS, i, Role.CARD, text(row.get("label")), text(row.get("icon")), entity, true, confirm(row), text(row.get("confirmText")),
+                true, hex(text(row.get("color")), 0xFF5F6368), !entity.isEmpty(), show(row)));
         }
         return Collections.unmodifiableList(buttons);
     }
@@ -159,6 +171,13 @@ final class Cards {
         return value.matches("#[0-9A-Fa-f]{6}") ? 0xFF000000 | Integer.parseInt(value.substring(1), 16) : fallback;
     }
 
+    /** Protect from stray taps (stored as confirm, once Hold to run) and Confirm style, which starts out as Hold to run. */
+    static Confirm confirm(Map<?, ?> row) {
+        if (!Boolean.TRUE.equals(row.get("confirm"))) return Confirm.NONE;
+        String style = text(row.get("confirmStyle"));
+        return style.startsWith("Ask") ? Confirm.ASK : style.startsWith("Double") ? Confirm.DOUBLE_TAP : Confirm.HOLD;
+    }
+
     private static Show show(Map<?, ?> row) {
         String show = text(row.get("show"));
         return show.startsWith("While ringing") ? Show.RINGING : show.startsWith("In a call") ? Show.CALL : Show.ALWAYS;
@@ -168,7 +187,8 @@ final class Cards {
     static Look look(Card card, Map<?, ?> snapshot, Texts texts) {
         if (!card.hasEntity()) {
             String label = card.label.isEmpty() ? texts.cardAction() : card.label;
-            return new Look(label, card.icon.isEmpty() ? "mdi:gesture-tap" : card.icon, card.confirm ? texts.holdToRun() : "", Tint.NONE, false);
+            String how = card.confirm == Confirm.HOLD ? texts.holdToRun() : card.confirm == Confirm.DOUBLE_TAP ? texts.doubleTapToRun() : "";
+            return new Look(label, card.icon.isEmpty() ? "mdi:gesture-tap" : card.icon, how, Tint.NONE, false);
         }
         String domain = card.entityId.substring(0, Math.max(0, card.entityId.indexOf('.')));
         Map<?, ?> attributes = snapshot != null && snapshot.get("attributes") instanceof Map ? (Map<?, ?>) snapshot.get("attributes") : Collections.emptyMap();

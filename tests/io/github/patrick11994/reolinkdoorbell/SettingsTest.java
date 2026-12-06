@@ -39,13 +39,15 @@ public final class SettingsTest {
         String manifest = new String(Files.readAllBytes(Paths.get(System.getProperty("reolink.assets", "assets"), "..", "kiosk-satellite-plugin.json")), StandardCharsets.UTF_8);
         Matcher select = Pattern.compile("\"key\": \"(\\w+)\", \"type\": \"select\".*?\"options\": \\[([^\\]]*)\\]").matcher(manifest);
         Set<String> seen = new HashSet<>();
-        // Choices inside a list's rows: read through the list, with a row that has an action and a colour.
+        // Choices inside a list's rows: read through the list, with a row that has an action, a colour and protection on.
         Map<String, Function<ReolinkPlugin.Settings, Object>> callRow = new HashMap<>(), cardRow = new HashMap<>();
         callRow.put("button", s -> s.callButtons.isEmpty() ? "none" : s.callButtons.get(0).role);
         callRow.put("show", s -> s.callButtons.get(0).show);
+        callRow.put("confirmStyle", s -> s.callButtons.get(0).confirm);
         cardRow.put("style", s -> s.cards.get(0).button);
         cardRow.put("colorMode", s -> s.cards.get(0).color);
         cardRow.put("show", s -> s.cards.get(0).show);
+        cardRow.put("confirmStyle", s -> s.cards.get(0).confirm);
         int callStart = manifest.indexOf("\"key\": \"callButtons\""), cardStart = manifest.indexOf("\"key\": \"cards\"");
         int listsEnd = manifest.indexOf("\"key\": \"landscapeColumn\"");
         while (select.find()) {
@@ -62,6 +64,7 @@ public final class SettingsTest {
                     row.put("action", Collections.singletonMap("type", "x"));
                     row.put("button", "Action");
                     row.put("color", "#2E7D32");
+                    row.put("confirm", true);
                     row.put(key, option.group(1));
                     Object value = field.apply(new ReolinkPlugin.Settings(Collections.<String, Object>singletonMap(list, Collections.singletonList(row))));
                     String other = values.put(value, option.group(1));

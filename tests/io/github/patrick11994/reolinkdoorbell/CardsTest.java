@@ -25,7 +25,7 @@ public final class CardsTest {
         check(cards.get(0).actionPath(), "cards.0.action");
         check(cards.get(1).action, false);
         check(cards.get(2).actionPath(), "cards.3.action");
-        check(cards.get(2).confirm, true);
+        check(cards.get(2).confirm, Cards.Confirm.HOLD);  // Protect from stray taps without a style: Hold to run, as before
         check(cards.get(3).label, "Fifth");
         check(cards.get(4).label, "Sixth");
         check(cards.get(0).button + " " + cards.get(0).color + " " + cards.get(0).show, "false 0 ALWAYS");
@@ -66,7 +66,30 @@ public final class CardsTest {
         for (Cards.Card b : buttons) order.append(b.role).append(b.role == Cards.Role.CARD ? ":" + b.label : "").append(' ');
         check(order.toString().trim(), "HANG_UP CARD:Open door ANSWER");
         check(buttons.get(1).actionPath(), "callButtons.1.action");
-        check(buttons.get(1).confirm, true);
+        check(buttons.get(1).confirm, Cards.Confirm.HOLD);
+        check(buttons.get(1).hasEntity() + " " + buttons.get(1).stateColor, "false false");
+
+        // Confirm style (#33): only with Protect from stray taps on, each option its own way; the question goes along.
+        Map<String, Object> gateRow = new HashMap<>(row("Gate", "", "", action(), true));
+        gateRow.put("button", "Action");
+        gateRow.put("confirmStyle", "Ask to confirm");
+        gateRow.put("confirmText", " Open the gate? ");
+        gateRow.put("entity", "cover.gate");
+        Cards.Card asked = Cards.parseCallButtons(Collections.singletonList(gateRow)).get(0);
+        check(asked.confirm, Cards.Confirm.ASK);
+        check(asked.confirmText, "Open the gate?");
+        check(asked.entityId + " " + asked.stateColor + " " + Integer.toHexString(asked.color), "cover.gate true ff5f6368");
+        gateRow.put("confirmStyle", "Double tap");
+        check(Cards.parseCallButtons(Collections.singletonList(gateRow)).get(0).confirm, Cards.Confirm.DOUBLE_TAP);
+        gateRow.put("confirmStyle", "Hold to run");
+        check(Cards.parseCallButtons(Collections.singletonList(gateRow)).get(0).confirm, Cards.Confirm.HOLD);
+        gateRow.put("confirm", false);  // the style stays saved, but is not used
+        gateRow.put("confirmStyle", "Ask to confirm");
+        check(Cards.parseCallButtons(Collections.singletonList(gateRow)).get(0).confirm, Cards.Confirm.NONE);
+        Map<String, Object> askingCard = new HashMap<>(row("Gate", "", "", action(), true));
+        askingCard.put("confirmStyle", "Double tap");
+        check(Cards.parse(Collections.singletonList(askingCard)).get(0).confirm, Cards.Confirm.DOUBLE_TAP);
+        check(Cards.parse(Collections.singletonList(askingCard)).get(0).stateColor, false);  // a card has Colour for that
         check(Cards.parseCallButtons(null), Cards.DEFAULT_CALL_BUTTONS);
         // Kiosk Satellite's own limit on a list is the only one.
         List<Object> many = new ArrayList<>();
@@ -114,6 +137,12 @@ public final class CardsTest {
         // An action without an entity: its own icon, and the hold hint when it asks for one.
         look = Cards.look(cards.get(2), null, en);
         check(look.label + " " + look.icon + " " + look.state, "Open door mdi:door Hold to run");
+        Map<String, Object> twice = new HashMap<>(row("Open door", "", "", action(), true));
+        twice.put("confirmStyle", "Double tap");
+        check(Cards.look(Cards.parse(Collections.singletonList(twice)).get(0), null, en).state, "Double tap to run");
+        twice.put("confirmStyle", "Ask to confirm");  // the question says it: nothing under the card
+        check(Cards.look(Cards.parse(Collections.singletonList(twice)).get(0), null, en).state, "");
+        check(en.confirmQuestion("Gate"), "Run Gate?");
 
         // Door sensors read Open and Closed; locks and covers their own words; others as written, with the unit.
         Cards.Card door = new Cards.Card(0, "", "", "binary_sensor.front_door", false, false);
