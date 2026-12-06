@@ -211,6 +211,8 @@ final class Texts {
     String checkLoginRefused() { return get("checkLoginRefused"); }
     String checkAccountDevice() { return get("checkAccountDevice"); }
     String checkNoVideo() { return get("checkNoVideo"); }
+    String checkNoPictureMain() { return get("checkNoPictureMain"); }
+    String checkNoPicture() { return get("checkNoPicture"); }
     String checkNoTalk() { return get("checkNoTalk"); }
     String checkNoOnvifEvents() { return get("checkNoOnvifEvents"); }
     String checkNoBaichuanTalk() { return get("checkNoBaichuanTalk"); }

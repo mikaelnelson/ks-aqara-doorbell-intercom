@@ -163,13 +163,13 @@ final class ConnectionCheck {
         boolean overRtspOnly = false;
         if (videoPath.equals("RTSP")) {
             keyframe = firstPicture(streams, "RTSP", log);
-            if (keyframe == null) return new Result(false, texts.checkNoVideo());
+            if (keyframe == null) return new Result(false, noPicture(rtspPath, texts));
         } else {
             keyframe = firstPicture(streams, "Baichuan", log);
             if (keyframe == null && videoPath.equals("Baichuan")) return new Result(false, texts.checkNoBaichuanVideo());
             if (keyframe == null) {
                 keyframe = firstPicture(streams, "RTSP", log);
-                if (keyframe == null) return new Result(false, texts.checkNoVideo());
+                if (keyframe == null) return new Result(false, noPicture(rtspPath, texts));
                 overRtspOnly = true;
             }
         }
@@ -198,6 +198,14 @@ final class ConnectionCheck {
             : baichuanTalk(host, baichuanPort, username, password, channel) || (!talkPath.equals("Baichuan") && onvifTalk);
         if (!talks) return new Result(false, talkPath.equals("Baichuan") ? texts.checkNoBaichuanTalk() : texts.checkNoTalk());
         return new Result(true, overRtspOnly ? texts.checkVideoOverRtsp() : texts.checkOk());
+    }
+
+    /**
+     * RTSP answered with a video track, yet no picture came: turning RTSP on would not help. A battery doorbell behind
+     * a Home Hub can send no picture on its main stream while the sub stream plays (#24).
+     */
+    private static String noPicture(String rtspPath, Texts texts) {
+        return rtspPath.endsWith("_main") ? texts.checkNoPictureMain() : texts.checkNoPicture();
     }
 
     /** Opens the stream over path and waits for its first keyframe, or null when none comes; why goes to the log. */

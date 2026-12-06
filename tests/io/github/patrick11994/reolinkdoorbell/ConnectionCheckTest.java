@@ -132,8 +132,10 @@ public final class ConnectionCheckTest {
         check(doorbell(BaichuanTalkTest.ABILITY, video, MAIN, "Automatic", "Automatic", requests, streams(opened, "RTSP"), PLAYS, english), english.checkVideoOverRtsp());
         check(opened.toString(), "[Baichuan, RTSP]");
         check(doorbell(BaichuanTalkTest.ABILITY, video, MAIN, "Baichuan", "Automatic", requests, streams(opened, "RTSP"), PLAYS, english), english.checkNoBaichuanVideo());
-        check(doorbell(BaichuanTalkTest.ABILITY, video, MAIN, "RTSP", "Automatic", requests, streams(opened, "Baichuan"), PLAYS, english), english.checkNoVideo());
-        check(doorbell(BaichuanTalkTest.ABILITY, video, MAIN, "Automatic", "Automatic", requests, streams(opened), PLAYS, english), english.checkNoVideo());
+        // RTSP answers, yet no picture comes: turning RTSP on would not help. On the main stream, Sub may still play (#24).
+        check(doorbell(BaichuanTalkTest.ABILITY, video, MAIN, "RTSP", "Automatic", requests, streams(opened, "Baichuan"), PLAYS, english), english.checkNoPictureMain());
+        check(doorbell(BaichuanTalkTest.ABILITY, video, MAIN, "Automatic", "Automatic", requests, streams(opened), PLAYS, english), english.checkNoPictureMain());
+        check(doorbell(BaichuanTalkTest.ABILITY, video, "/h264Preview_01_sub", "Automatic", "Automatic", requests, streams(opened), PLAYS, english), english.checkNoPicture());
         opened.clear();
         check(doorbell(BaichuanTalkTest.ABILITY, video, MAIN, "RTSP", "Automatic", requests, streams(opened, "RTSP"), PLAYS, english), english.checkOk());
         check(opened.toString(), "[RTSP]");
