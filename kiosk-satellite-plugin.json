@@ -47,7 +47,7 @@
         {"key": "action", "type": "action", "title": "Action", "default": {}, "description": "What a tap does.", "visibleWhen": {"key": "button", "equals": "Action"}},
         {"key": "color", "type": "color", "title": "Button colour", "default": "#5F6368", "visibleWhen": {"key": "button", "equals": "Action"}},
         {"key": "show", "type": "select", "title": "Show", "default": "Always", "options": ["Always", "While ringing", "In a call"], "description": "In a call also counts listening with Speaker.", "visibleWhen": {"key": "button", "equals": "Action"}},
-        {"key": "confirm", "type": "boolean", "title": "Protect from stray taps", "default": false, "description": "The action needs more than a tap, so it cannot run by accident. For a door or a gate.", "visibleWhen": {"key": "button", "equals": "Action"}},
+        {"key": "confirm", "type": "boolean", "title": "Prevent accidental taps", "default": false, "description": "The action needs more than a tap, so it cannot run by accident. For a door or a gate.", "visibleWhen": {"key": "button", "equals": "Action"}},
         {"key": "confirmStyle", "type": "select", "title": "Confirm style", "default": "Hold to run", "options": ["Hold to run", "Ask to confirm", "Double tap"], "description": "Hold to run: hold the button for a moment. Ask to confirm: a question with Cancel and Run, which guests understand at once. Double tap: tap it twice.", "visibleWhen": {"key": "confirm", "equals": true}},
         {"key": "confirmText", "type": "string", "title": "Question", "description": "Asked before the action runs, such as Open the gate? Empty asks Run, followed by the label.", "visibleWhen": {"key": "confirmStyle", "equals": "Ask to confirm"}}
       ]},
@@ -58,7 +58,7 @@
         {"key": "icon", "type": "icon", "title": "Icon", "description": "Empty follows the entity, the way Home Assistant shows it."},
         {"key": "entity", "type": "entity", "title": "State", "description": "A Home Assistant entity whose state the card shows, such as a light, a lock or an alarm. Optional."},
         {"key": "action", "type": "action", "title": "Action", "default": {}, "description": "What a tap does. Optional: without one the card only shows the state."},
-        {"key": "confirm", "type": "boolean", "title": "Protect from stray taps", "default": false, "description": "The action needs more than a tap, so it cannot run by accident. For a door or a gate."},
+        {"key": "confirm", "type": "boolean", "title": "Prevent accidental taps", "default": false, "description": "The action needs more than a tap, so it cannot run by accident. For a door or a gate."},
         {"key": "confirmStyle", "type": "select", "title": "Confirm style", "default": "Hold to run", "options": ["Hold to run", "Ask to confirm", "Double tap"], "description": "Hold to run: hold the card for a moment. Ask to confirm: a question with Cancel and Run, which guests understand at once. Double tap: tap it twice.", "visibleWhen": {"key": "confirm", "equals": true}},
         {"key": "confirmText", "type": "string", "title": "Question", "description": "Asked before the action runs, such as Open the gate? Empty asks Run, followed by the label.", "visibleWhen": {"key": "confirmStyle", "equals": "Ask to confirm"}},
         {"key": "style", "type": "select", "title": "Style", "default": "Tile", "options": ["Tile", "Button"], "description": "Tile shows the label and the state. Button is round, like the call buttons, with the label below it."},

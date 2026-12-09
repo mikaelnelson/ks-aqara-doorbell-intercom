@@ -23,7 +23,7 @@ final class Cards {
     /** When a card or button shows. */
     enum Show { ALWAYS, RINGING, CALL }
 
-    /** How a protected action asks to be sure (#33): Protect from stray taps on, then Confirm style; NONE runs on a tap. */
+    /** How a protected action asks to be sure (#33): Prevent accidental taps on, then Confirm style; NONE runs on a tap. */
     enum Confirm { NONE, HOLD, ASK, DOUBLE_TAP }
 
     /** One card or call button as the user set it up; row is its place in its list, which runAction names. */
@@ -171,7 +171,7 @@ final class Cards {
         return value.matches("#[0-9A-Fa-f]{6}") ? 0xFF000000 | Integer.parseInt(value.substring(1), 16) : fallback;
     }
 
-    /** Protect from stray taps (stored as confirm, once Hold to run) and Confirm style, which starts out as Hold to run. */
+    /** Prevent accidental taps (stored as confirm, once Hold to run) and Confirm style, which starts out as Hold to run. */
     static Confirm confirm(Map<?, ?> row) {
         if (!Boolean.TRUE.equals(row.get("confirm"))) return Confirm.NONE;
         String style = text(row.get("confirmStyle"));

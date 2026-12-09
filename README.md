@@ -156,7 +156,7 @@ The list starts with the call screen's own three buttons: **Answer / Microphone*
 | **Action** | What a tap does, picked with the same chooser as Gestures |
 | **Button colour** | The button's colour |
 | **Show** | *Always*, *While ringing* or *In a call* (which counts listening with Speaker too) |
-| **Protect from stray taps** | The action needs more than a tap, for a door or a gate. **Confirm style** picks how: *Hold to run* (hold the button for a moment), *Ask to confirm* (a question with Cancel and Run, which guests understand at once; **Question** sets its text, such as *Open the gate?*) or *Double tap* (tap it twice) |
+| **Prevent accidental taps** | The action needs more than a tap, for a door or a gate. **Confirm style** picks how: *Hold to run* (hold the button for a moment), *Ask to confirm* (a question with Cancel and Run, which guests understand at once; **Question** sets its text, such as *Open the gate?*) or *Double tap* (tap it twice) |
 
 Leave out Answer and Speaker for a screen that only shows who is at the door. Without Hang up, a small close button shows in the top corner instead, with the countdown of **Close the viewer after** around it. When there are more buttons than fit, they get smaller first; only then does their row (or, in landscape, their part of the column) scroll.
 
@@ -170,7 +170,7 @@ Each card has these fields. It needs an action, an entity or both.
 | **Icon** | Any Material Design icon. Empty follows the entity and its state, the way Home Assistant shows it. |
 | **State** | A Home Assistant entity whose live state the card shows, such as `light.porch`, `lock.front_door` or `alarm_control_panel.home`. Optional. |
 | **Action** | What a tap does, picked with the same chooser as Gestures: a Home Assistant service, script or automation, a dashboard view, and the rest. Optional: without one, the card only shows the state. |
-| **Protect from stray taps** | The action needs more than a tap, for a door or a gate. **Confirm style** picks how: *Hold to run* (hold the card for a moment), *Ask to confirm* (a question with Cancel and Run, which guests understand at once; **Question** sets its text, such as *Open the gate?*) or *Double tap* (tap it twice) |
+| **Prevent accidental taps** | The action needs more than a tap, for a door or a gate. **Confirm style** picks how: *Hold to run* (hold the card for a moment), *Ask to confirm* (a question with Cancel and Run, which guests understand at once; **Question** sets its text, such as *Open the gate?*) or *Double tap* (tap it twice) |
 | **Style** | *Tile* shows the label and the state. *Button* is round, like the call buttons, with the label below it. |
 | **Colour** | *Follow the state* (below), or *Fixed colour* with a colour you pick |
 | **Show** | *Always*, *While ringing* or *In a call* (which counts listening with Speaker too) |

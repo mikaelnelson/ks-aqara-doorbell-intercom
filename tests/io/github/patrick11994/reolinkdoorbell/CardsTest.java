@@ -25,7 +25,7 @@ public final class CardsTest {
         check(cards.get(0).actionPath(), "cards.0.action");
         check(cards.get(1).action, false);
         check(cards.get(2).actionPath(), "cards.3.action");
-        check(cards.get(2).confirm, Cards.Confirm.HOLD);  // Protect from stray taps without a style: Hold to run, as before
+        check(cards.get(2).confirm, Cards.Confirm.HOLD);  // Prevent accidental taps without a style: Hold to run, as before
         check(cards.get(3).label, "Fifth");
         check(cards.get(4).label, "Sixth");
         check(cards.get(0).button + " " + cards.get(0).color + " " + cards.get(0).show, "false 0 ALWAYS");
@@ -69,7 +69,7 @@ public final class CardsTest {
         check(buttons.get(1).confirm, Cards.Confirm.HOLD);
         check(buttons.get(1).hasEntity() + " " + buttons.get(1).stateColor, "false false");
 
-        // Confirm style (#33): only with Protect from stray taps on, each option its own way; the question goes along.
+        // Confirm style (#33): only with Prevent accidental taps on, each option its own way; the question goes along.
         Map<String, Object> gateRow = new HashMap<>(row("Gate", "", "", action(), true));
         gateRow.put("button", "Action");
         gateRow.put("confirmStyle", "Ask to confirm");

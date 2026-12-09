@@ -39,7 +39,7 @@ public final class SettingsTest {
         String manifest = new String(Files.readAllBytes(Paths.get(System.getProperty("reolink.assets", "assets"), "..", "kiosk-satellite-plugin.json")), StandardCharsets.UTF_8);
         Matcher select = Pattern.compile("\"key\": \"(\\w+)\", \"type\": \"select\".*?\"options\": \\[([^\\]]*)\\]").matcher(manifest);
         Set<String> seen = new HashSet<>();
-        // Choices inside a list's rows: read through the list, with a row that has an action, a colour and protection on.
+        // Choices inside a list's rows: read through the list, with a row that has an action, a colour and Prevent accidental taps on.
         Map<String, Function<ReolinkPlugin.Settings, Object>> callRow = new HashMap<>(), cardRow = new HashMap<>();
         callRow.put("button", s -> s.callButtons.isEmpty() ? "none" : s.callButtons.get(0).role);
         callRow.put("show", s -> s.callButtons.get(0).show);
