@@ -456,6 +456,19 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
         return detail.contains("ECONNREFUSED") || detail.contains("Connection refused");
     }
 
+    /**
+     * Automatic talk after a Baichuan talk state: null stays on Baichuan, else ONVIF from now on (true) or for this
+     * call (false). Nothing listens on port 9000, as on the Video Doorbell WiFi Gen 2: it talks over ONVIF only (#17).
+     * Some doorbells, such as the Lumus, close the talk session before it opens (#23): Baichuan talk is not theirs. A
+     * doorbell whose Baichuan talk opened before is rebooting: ONVIF for this call, Baichuan again on the next. A refusal
+     * is the doorbell's way, except 422 even after a reset: someone else is talking, which passes.
+     */
+    static Boolean talkFallback(String state, boolean opened, boolean answeredBefore) {
+        if (state.startsWith("talk refused")) return !state.contains("answered 422");
+        if (state.startsWith("talk failed") && (portClosed(state) || !opened)) return !answeredBefore;
+        return null;
+    }
+
     /** Automatic, after the doorbell refused Baichuan: unless the settings changed in between, go on over ONVIF. */
     private synchronized void switchToOnvif(BaichuanClient refused) {
         if (stopped || events != refused) return;
@@ -888,8 +901,8 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
 
     /**
      * The talk path from the Talk setting: Baichuan (about 1 s to the door, 16 kHz), the ONVIF backchannel (about
-     * 2 s, 8 kHz, for doorbells that do not talk over Baichuan), or Automatic: Baichuan, and ONVIF if it is refused,
-     * from then on straight away.
+     * 2 s, 8 kHz, for doorbells that do not talk over Baichuan), or Automatic: Baichuan, and ONVIF if it is refused
+     * or fails before it opens, from then on straight away.
      */
     private TalkChannel openTalk(Settings s) {
         baichuanTalk = null;
@@ -898,19 +911,17 @@ public final class ReolinkPlugin implements KioskPlugin, RingController.Actions 
             + " (Talk over: " + s.talkPath + ")");
         if (s.talkPath.equals("ONVIF") || (s.talkPath.equals("Automatic") && baichuanTalkRefused)) return onvifTalk(s, generation);
         final FallbackTalk[] fallback = new FallbackTalk[1];
+        final boolean[] opened = new boolean[1];
         BaichuanTalk baichuan = new BaichuanTalk(s.host, s.baichuanPort, s.username, s.password, s.channel, state -> {
             if (!state.equals("connecting") && !state.equals("open")) log("talk: " + state);
             else if (state.equals("open")) log("talk: open over Baichuan");
             if (state.equals("open")) {
+                opened[0] = true;
                 baichuanAnswered = true;
                 talkOpened(generation);
             }
-            // Nothing listens on port 9000, as on the Video Doorbell WiFi Gen 2: it talks over ONVIF only (#17). A
-            // doorbell that answered Baichuan before is rebooting: ONVIF for this call, Baichuan again on the next.
-            boolean portClosed = state.startsWith("talk failed") && portClosed(state);
-            if ((state.startsWith("talk refused") || portClosed) && fallback[0] != null) {
-                // 422 even after a reset: someone else is talking, which passes. Anything else is the doorbell's way.
-                boolean lasting = portClosed ? !baichuanAnswered : !state.contains("answered 422");
+            Boolean lasting = fallback[0] == null ? null : talkFallback(state, opened[0], baichuanAnswered);
+            if (lasting != null) {
                 log("talk: falling back to the ONVIF backchannel" + (lasting ? ", from now on" : " for this call"));
                 if (lasting) {
                     baichuanTalkRefused = true;
