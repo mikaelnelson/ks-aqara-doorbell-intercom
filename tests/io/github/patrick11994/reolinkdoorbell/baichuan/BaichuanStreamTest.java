@@ -17,6 +17,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class BaichuanStreamTest {
     public static void main(String[] args) throws Exception {
         parsesFramesAcrossMessages();
+        playsH265WithItsParameterSets();
         adtsBecomesTheRtspConfig();
         skipsJunkAndCapsFrames();
         streamsFromAFakeDoorbell();
@@ -29,6 +30,16 @@ public final class BaichuanStreamTest {
         aSleepingDoorbellBehindAHubGetsTime();
         aSilentDoorbellStillFailsFast();
         System.out.println("BaichuanStreamTest passed");
+    }
+
+    /** H.265 plays over Baichuan as over RTSP (#24), once its keyframe brings a VPS; without one, RTSP is left to try. */
+    private static void playsH265WithItsParameterSets() {
+        byte[] withVps = {0, 0, 0, 1, 0x40, 0x01, 0x0C, 0x01, 0, 0, 0, 1, 0x42, 0x01, 0x01, 0x01, 0, 0, 0, 1, 0x26, 0x01, (byte) 0xAF};
+        byte[] idrOnly = {0, 0, 0, 1, 0x26, 0x01, (byte) 0xAF};
+        check(BaichuanStream.firstKeyframeProblem(withVps, true), null);
+        check(BaichuanStream.firstKeyframeProblem(annexB(5, 100), false), null);
+        String refused = BaichuanStream.firstKeyframeProblem(idrOnly, true);
+        check(refused != null && refused.contains("H.265"), true);  // the plugin neither retries nor shows a black picture
     }
 
     /** Info, a keyframe split over three feeds, a P-frame and audio: each comes out once, whole. */
@@ -464,6 +475,6 @@ public final class BaichuanStreamTest {
     }
 
     private static void check(Object actual, Object expected) {
-        if (!expected.equals(actual)) throw new AssertionError("expected " + expected + " but got " + actual);
+        if (expected == null ? actual != null : !expected.equals(actual)) throw new AssertionError("expected " + expected + " but got " + actual);
     }
 }

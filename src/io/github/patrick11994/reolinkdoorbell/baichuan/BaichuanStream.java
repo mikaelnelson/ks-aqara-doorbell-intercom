@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import io.github.patrick11994.reolinkdoorbell.media.FrameHub;
+import io.github.patrick11994.reolinkdoorbell.media.HevcConfig;
 import io.github.patrick11994.reolinkdoorbell.media.MediaStream;
 
 /**
@@ -203,9 +204,10 @@ public final class BaichuanStream implements MediaStream {
                 @Override public void onInfo(int width, int height, int fps) {}
 
                 @Override public void onVideo(byte[] annexB, long micros, boolean keyframe, boolean h265) {
-                    if (h265) throw new IllegalStateException("the doorbell streams H.265, which the viewer does not decode");
                     if (videoBase < 0) {
                         if (!keyframe) return;
+                        String refused = firstKeyframeProblem(annexB, h265);
+                        if (refused != null) throw new IllegalStateException(refused);
                         videoBase = micros;
                     }
                     hub.video(annexB, (micros - videoBase) & 0xFFFFFFFFL, keyframe);
@@ -303,5 +305,14 @@ public final class BaichuanStream implements MediaStream {
                 }
             }
         }
+    }
+
+    /**
+     * Why the viewer cannot start from the first keyframe, or null when it can. H.265, as a Video Doorbell WiFi Gen 2
+     * and a battery doorbell behind a Home Hub send their main stream (#17, #24), plays as over RTSP: the viewer finds
+     * the codec in the keyframe's VPS. Without one it would take the stream for H.264, so RTSP is left to try.
+     */
+    static String firstKeyframeProblem(byte[] annexB, boolean h265) {
+        return h265 && !HevcConfig.is(annexB) ? "the doorbell streams H.265 without its parameter sets, which the viewer cannot start from" : null;
     }
 }
