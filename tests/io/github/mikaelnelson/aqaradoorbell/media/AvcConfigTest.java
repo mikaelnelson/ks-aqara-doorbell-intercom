@@ -47,6 +47,16 @@ public final class AvcConfigTest {
         }
         check(SpsInfo.lowDelay(new byte[] {0x67}) == null, true);
 
+        // A Scrypted rebroadcast of the G410's 1280x960 stream: Main profile, level 5.1, VUI with timing info but no
+        // bitstream_restriction. The VUI is kept and the promise added after it, once.
+        byte[] scrypted = hex("274d0033e7402803cd35010101f000000300100000030283400029a80003e7c17fff0280");
+        byte[] promised = SpsInfo.lowDelay(scrypted);
+        check(promised != null, true);
+        check(SpsInfo.parse(promised).width, 1280);
+        check(SpsInfo.parse(promised).height, 960);
+        check(SpsInfo.lowDelay(promised) == null, true);
+        check(Arrays.equals(Arrays.copyOf(promised, 20), Arrays.copyOf(scrypted, 20)), true);  // the start is untouched
+
         // An access unit gets the new SPS in place of its own; one without an SPS stays as it is.
         byte[] newSps = {0x67, 1, 2, 3, 4, 5, 6};
         check(Arrays.equals(AvcConfig.withSps(concat(start4(), sps, start4(), pps, start4(), idr), newSps), concat(start4(), newSps, start4(), pps, start4(), idr)), true);
@@ -54,6 +64,12 @@ public final class AvcConfigTest {
         check(AvcConfig.withSps(plain, newSps) == plain, true);
 
         System.out.println("AvcConfigTest passed");
+    }
+
+    private static byte[] hex(String text) {
+        byte[] out = new byte[text.length() / 2];
+        for (int i = 0; i < out.length; i++) out[i] = (byte) Integer.parseInt(text.substring(2 * i, 2 * i + 2), 16);
+        return out;
     }
 
     private static byte[] start4() {

@@ -262,8 +262,9 @@ final class VideoRenderer implements MediaStream.VideoSink {
             SpsInfo size = hevc ? hevcConfig.size : config.size;
             boolean complete = hevc ? hevcConfig.complete() : config.complete();
             MediaFormat format = MediaFormat.createVideoFormat(mime, size == null ? 1920 : size.width, size == null ? 1080 : size.height);
-            // The doorbell's SPS has no VUI, so a decoder has to allow for reordering and may hold back pictures: the
-            // panel's held each keyframe 450 ms. Its frames come in filming order, so the SPS can say there is none.
+            // The doorbell's SPS does not say that it never reorders (no bitstream_restriction in its VUI), so a decoder
+            // has to allow for reordering and may hold back pictures: the Echo Show 8's held each 135 ms, up to 500 ms.
+            // Its frames come in filming order, so the SPS can say there is none.
             // Every keyframe's SPS is replaced the same way. Only for H.264: an H.265 SPS always says how much it reorders.
             byte[] spsIn = hevc ? null : config.sps, spsOut = spsIn == null ? null : SpsInfo.lowDelay(spsIn);
             // The parameter sets up front as well as in the stream: older decoders, such as MediaTek's, want them there.

@@ -22,22 +22,34 @@ public final class SpsInfo {
 
     /**
      * The SPS with VUI saying that pictures come out in decoding order and one at a time (bitstream_restriction:
-     * max_num_reorder_frames 0, max_dec_frame_buffering the reference frames), or null when it already has VUI or
-     * cannot be read. Without VUI a decoder has to assume the most reordering the level allows, and may hold back as
-     * many pictures as fit its buffer before showing the first: the doorbell's main stream, at level 5.1 and
-     * 2560x1920, nine pictures, 450 ms. Only for a stream that does not reorder, such as the doorbell's: its frames
-     * arrive in the order they were filmed.
+     * max_num_reorder_frames 0, max_dec_frame_buffering the reference frames), or null when it already says so, or
+     * says something else about reordering, or cannot be read. Without that promise a decoder has to assume the most
+     * reordering the level allows, and may hold back as many pictures as fit its buffer before showing each: the
+     * doorbell's main stream, at level 5.1 and 2560x1920, nine pictures, 450 ms. An SPS without VUI gets VUI with only
+     * the promise; one with VUI but no bitstream_restriction, as a Scrypted rebroadcast sends (timing info, level 5.1
+     * at 1280x960), keeps its VUI and gets the promise added: the Echo Show 8's decoder held each picture 120 ms
+     * without it. Only for a stream that does not reorder, such as the doorbell's: its frames arrive in the order they
+     * were filmed.
      */
     public static byte[] lowDelay(byte[] sps) {
         int[] read = read(sps);
-        if (read == null || read[4] != 0) return null;
+        if (read == null) return null;
         byte[] rbsp = unescape(sps);
         Writer out = new Writer();
         Bits in = new Bits(rbsp);
-        for (int i = 0; i < read[3]; i++) out.write(in.read(1), 1);  // everything up to vui_parameters_present_flag
-        out.write(1, 1);  // vui_parameters_present_flag
-        out.write(0, 5);  // no aspect ratio, overscan, video signal type, chroma location, timing
-        out.write(0, 3);  // no NAL HRD, VCL HRD, pic_struct
+        if (read[4] == 0) {
+            for (int i = 0; i < read[3]; i++) out.write(in.read(1), 1);  // everything up to vui_parameters_present_flag
+            out.write(1, 1);  // vui_parameters_present_flag
+            out.write(0, 5);  // no aspect ratio, overscan, video signal type, chroma location, timing
+            out.write(0, 3);  // no NAL HRD, VCL HRD, pic_struct
+        } else {
+            int restriction = restrictionAt(rbsp, read[3] + 1);
+            if (restriction < 0) return null;
+            Bits flag = new Bits(rbsp);
+            flag.skip(restriction);
+            if (flag.read(1) != 0) return null;  // it already says how much it reorders
+            for (int i = 0; i < restriction; i++) out.write(in.read(1), 1);  // the VUI up to bitstream_restriction_flag
+        }
         out.write(1, 1);  // bitstream_restriction_flag
         out.write(1, 1);  // motion_vectors_over_pic_boundaries_flag
         out.ue(2);  // max_bytes_per_pic_denom
@@ -48,6 +60,45 @@ public final class SpsInfo {
         out.ue(Math.max(1, read[2]));  // max_dec_frame_buffering
         out.write(1, 1);  // rbsp_stop_one_bit, then zeros to the byte
         return escape(out.toByteArray());
+    }
+
+    /** The bit at which bitstream_restriction_flag stands, for VUI starting at bit vui; or -1 when it cannot be read. */
+    private static int restrictionAt(byte[] rbsp, int vui) {
+        try {
+            Bits bits = new Bits(rbsp);
+            bits.skip(vui);
+            if (bits.read(1) == 1 && bits.read(8) == 255) bits.skip(32);  // aspect_ratio_idc, extended SAR
+            if (bits.read(1) == 1) bits.skip(1);  // overscan
+            if (bits.read(1) == 1) {  // video signal type
+                bits.skip(4);
+                if (bits.read(1) == 1) bits.skip(24);  // colour description
+            }
+            if (bits.read(1) == 1) {  // chroma location
+                bits.ue();
+                bits.ue();
+            }
+            if (bits.read(1) == 1) bits.skip(65);  // timing: num_units_in_tick, time_scale, fixed_frame_rate_flag
+            boolean nal = bits.read(1) == 1;
+            if (nal) skipHrd(bits);
+            boolean vcl = bits.read(1) == 1;
+            if (vcl) skipHrd(bits);
+            if (nal || vcl) bits.skip(1);  // low_delay_hrd_flag
+            bits.skip(1);  // pic_struct_present_flag
+            return bits.position < rbsp.length * 8 ? bits.position : -1;
+        } catch (RuntimeException broken) {
+            return -1;
+        }
+    }
+
+    private static void skipHrd(Bits bits) {
+        int count = bits.ue() + 1;  // cpb_cnt_minus1
+        bits.skip(8);  // bit_rate_scale, cpb_size_scale
+        for (int i = 0; i < count; i++) {
+            bits.ue();  // bit_rate_value_minus1
+            bits.ue();  // cpb_size_value_minus1
+            bits.skip(1);  // cbr_flag
+        }
+        bits.skip(20);  // the four delay and length fields
     }
 
     /** Width, height, max_num_ref_frames, the bit at which vui_parameters_present_flag stands, and that flag; or null. */
