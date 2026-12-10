@@ -36,6 +36,16 @@ It is a fork of [Reolink Doorbell Intercom](https://github.com/patrick11994/ks-r
 
 ## Installation
 
+### Community Plugins (Recommended)
+
+Aqara Doorbell Intercom is listed in [Community Plugins](https://kiosksatellite.com/plugins/). Use the button below to open it in your Kiosk Satellite and install it.
+
+[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=mikaelnelson/ks-aqara-doorbell-intercom)
+
+Or search for `Aqara Doorbell Intercom` in **Settings > Plugin Manager > Browse plugins** in Kiosk Satellite.
+
+### Manual
+
 1. Open **Settings > Plugin Manager** in Kiosk Satellite and turn on **Enable Plugins**.
 2. Choose **Add plugin**, paste `https://github.com/mikaelnelson/ks-aqara-doorbell-intercom` and choose **Preview**.
 3. Review the plugin and choose **Trust and install**.
