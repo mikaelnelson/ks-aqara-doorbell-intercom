@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for translating! See [Translations](https://github.com/patrick11994/ks-reolink-doorbell-intercom#translations) in the README for how the files work.
+        Thanks for translating! See [Translations](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom#translations) in the README for how the files work.
   - type: input
     id: language
     attributes:

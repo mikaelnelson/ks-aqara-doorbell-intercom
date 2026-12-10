@@ -22,7 +22,7 @@ SOURCES = ROOT / 'tools' / 'i18n-sources'
 README = ROOT / 'README.md'
 TABLE_START, TABLE_END = '<!-- translations -->', '<!-- /translations -->'
 TODO, UPDATE, WAS = '# TODO ', '# TODO update, English now: ', '# TODO update, English was: '
-REPO = 'https://github.com/patrick11994/ks-reolink-doorbell-intercom'
+REPO = 'https://github.com/mikaelnelson/ks-aqara-doorbell-intercom'
 LINE = re.compile(r'^([A-Za-z0-9_.-]+)=(.*)$')
 
 
@@ -73,7 +73,7 @@ def sync(code, name, english):
     path = I18N / f'{code}.properties'
     texts, flagged = read(path), outdated(path)
     sources = read(SOURCES / f'{code}.properties')
-    out = [f"# Reolink Doorbell Intercom: the plugin's own texts in {name}. See the README's Translations.",
+    out = [f"# Aqara Doorbell Intercom: the plugin's own texts in {name}. See the README's Translations.",
            '# A line starting with "# TODO key=" still needs translating: remove "# TODO ", then translate after the =.',
            '# A "# TODO update" line means the English text changed: fix the translation below it, then remove the TODO lines.',
            '# A line starting with #: says where the text below it appears. Keep the {placeholders} as they are.',

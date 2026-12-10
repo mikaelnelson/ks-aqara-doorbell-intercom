@@ -1,148 +1,108 @@
-# Reolink Doorbell Intercom
+# Aqara Doorbell Intercom
 
-<p align="center">
-  <img src="docs/banner.png" alt="Reolink Doorbell Intercom: turns a Kiosk Satellite wall panel into an intercom for your Reolink video doorbell" width="100%">
-</p>
+A [Kiosk Satellite](https://kiosksatellite.com) plugin that turns a wall panel into an intercom for an Aqara video doorbell. When someone presses the button, the panel rings and shows the doorbell's live video. You can listen in, and you can talk to the door.
 
-A [Kiosk Satellite](https://kiosksatellite.com) plugin that turns a wall panel into an intercom for a Reolink video doorbell. When someone presses the button, the panel rings instantly and shows the doorbell's live video. You can listen in, and you can talk to the door.
+Video and talking go straight to the doorbell on your own network, over the doorbell's **RTSP LAN Preview**: no go2rtc, Scrypted, cloud or Aqara hub in between. The doorbell does not tell the local network when its button is pressed, so the press comes from Home Assistant: you pick the entity that turns on, such as the doorbell sensor that Matter or HomeKit gives you.
 
-The plugin talks to the doorbell directly on your own network. It needs no Home Assistant, go2rtc, Scrypted, cloud account or other server in between. Home Assistant only comes in when a quick action controls it or shows its state.
+It is a fork of [Reolink Doorbell Intercom](https://github.com/patrick11994/ks-reolink-doorbell-intercom) by patrick11994, with the Reolink protocols replaced by the Aqara doorbell's own local ones. The call screen, the cards, the chime and everything around them are patrick11994's work.
 
-| Ringing | In a call | Landscape |
-|:---:|:---:|:---:|
-| <img src="docs/screenshot-ringing.jpg" alt="The call screen while it rings: the doorbell's live video, a Lights and a Front door card, and Answer, Speaker and Hang up" width="220"> | <img src="docs/screenshot-in-call.jpg" alt="In a call: Microphone active, the cards, the volume slider, and Microphone, Speaker and End call" width="220"> | <img src="docs/screenshot-landscape.jpg" alt="The call screen on a landscape tablet: the video, with the cards above the controls on the right" width="352"> |
-
-| Small square screen, ringing | Small square screen, in a call |
-|:---:|:---:|
-| <img src="docs/screenshot-square-ringing.jpg" alt="On a small square screen: the video fills the screen, with the cards as round buttons above Answer, Speaker and Hang up" width="240"> | <img src="docs/screenshot-square-call.jpg" alt="In a call on a small square screen: the controls have faded out, leaving the video and Microphone active" width="240"> |
-
-*The picture is blurred on purpose.*
-
-*Not affiliated with or endorsed by Reolink or the Kiosk Satellite project. Reolink is a trademark of its owner.*
+*Not affiliated with or endorsed by Aqara, Reolink or the Kiosk Satellite project. Aqara is a trademark of its owner.*
 
 ## Features
 
-- **Instant ring.** The plugin keeps a connection open to the doorbell, so a press reaches the panel without delay. It wakes the screen, closes the screensaver, plays a soft chime and opens a full-screen call screen. Only the button rings: motion and person detection never do.
-- **Live video.** H.264 straight from the doorbell, decoded in hardware. The plugin asks for the picture the way the Reolink app does, and the doorbell answers with a fresh keyframe at once: on a wall panel the first picture shows about 0.4 s after the press.
+- **Rings from Home Assistant.** The plugin follows the entity you choose and rings on each press: it wakes the screen, closes the screensaver, plays a soft chime and opens a full-screen call screen.
+- **Live video.** H.264 straight from the doorbell's RTSP server, decoded in hardware. Pick the doorbell's full, lighter or lightest stream, or any RTSP address, such as a go2rtc rebroadcast.
 - **Listen, then answer.**
   - **Speaker** plays the sound at the door, with a volume slider on screen, since most panels have no volume buttons.
-  - **Answer** opens the microphone so you can talk to the door. Your voice reaches the door in about 1 second, the same way the Reolink app talks.
+  - **Answer** opens the microphone so you can talk to the door, over the doorbell's local talk session, the way the Aqara Home app talks over RTSP LAN Preview.
   - During a call, **Microphone** and **Speaker** turn each side on and off, and **End call** hangs up.
 - **Closes by itself** when nobody answers. A ring around **Hang up** shows the time left. A touch starts the time over, and Speaker or Answer stop it.
 - **Open it any time** to look outside. Add the **Open** action to the kiosk menu, a gesture or Home Assistant. Opened by hand, it stays open until you close it.
-- **Quick actions on the call screen.** Cards above the call buttons, styled like Home Assistant's tiles or as round buttons. Each runs an action you pick with the same chooser as Gestures: a Home Assistant service or script, such as opening the door through a relay or toggling the lights, or anything else a gesture can do on the panel, such as opening a dashboard view. A card can also show the live state of a Home Assistant entity, such as a light or a lock. A card for a door or gate can ask to be held, so it never runs by accident.
-- **Your own call buttons.** Put the call buttons in the order you like, add your own, such as *Open door* next to *End call*, or leave Answer and Speaker out for a screen that only shows who is there. Buttons and cards can show only while it rings, or only in a call; they slide into place when that changes.
-- **Pauses the music** if you like: at the ring, or once you listen or talk, and resumes it afterwards.
-- **Check button** on the settings page. It tests the address, the login, video and talking with your settings, and whether this device can play the video, and says what to fix.
-- **English and Dutch** for the call screen and messages.
+- **Quick actions on the call screen.** Cards above the call buttons, styled like Home Assistant's tiles or as round buttons, that run an action you pick and can show the live state of a Home Assistant entity, such as a lock.
+- **Your own call buttons**, **pause the music** during a call, **push to talk**, and the rest of the Reolink plugin's call screen.
+- **Check button** on the settings page. It tests the ring entity, the RTSP login, video, whether this device can play it, and the talk session, and says what to fix.
 
 ## Requirements
 
 | | |
 |---|---|
-| **Doorbell** | A Reolink video doorbell on your local network, reachable from the panel. Tested with the **Reolink Video Doorbell PoE**, firmware v3.0.0.6460. Other Reolink doorbells that offer RTSP should work, but have not been tested. The **Video Doorbell WiFi Gen 2** has been reported to work with **Video** set to *Sub*. Its main stream is H.265, which the plugin plays on devices with an H.265 decoder; **Check** says when a device has none. |
-| **On the doorbell** | **RTSP** turned on, and preferably **ONVIF** too. In the Reolink app, go to Settings > Network > Advanced > Server Settings. Video and talking go over Reolink's own protocol (Baichuan, port 9000); RTSP and ONVIF are the fallbacks for doorbells that refuse that, and the **Check** button uses RTSP. A doorbell without Baichuan, such as the Video Doorbell WiFi Gen 2, needs ONVIF for its button presses. The doorbell must be a *local device*, not an *account device*. |
-| **Panel** | Kiosk Satellite **2026.10.42** or newer, Android 8.0 or newer, with a microphone and a speaker. Tested on an RK3576 Android 14 panel. |
+| **Doorbell** | An Aqara video doorbell with **RTSP LAN Preview**. Written for the **Aqara Video Doorbell G410**; the local talk protocol comes from the G400. |
+| **Power** | The doorbell must be **wired**. On batteries it offers no RTSP and no local talk: everything goes through Aqara's cloud. |
+| **On the doorbell** | **RTSP LAN Preview** turned on: in the Aqara Home app, open the doorbell, then **More Settings > RTSP LAN Preview**. Note the username and password it shows. |
+| **The press** | A Home Assistant entity that turns on when the button is pressed: for example the doorbell's Matter or HomeKit doorbell sensor, or an automation-driven `input_boolean`. Kiosk Satellite must be connected to Home Assistant (**Settings > Home Assistant**). |
+| **Panel** | Kiosk Satellite **2026.10.42** or newer, Android 8.0 or newer, with a microphone and a speaker. Echo Show devices running Kiosk Satellite work too. |
 
-The cards need Kiosk Satellite's own Home Assistant connection (Settings > Home Assistant); the rest of the plugin works without it.
-
-**A doorbell connected to a Reolink NVR or Home Hub** works too: enter the NVR's or Home Hub's address and its login, and set **Channel** to the doorbell's channel as the Reolink app shows it. A Video Doorbell WiFi Gen 2 behind a Home Hub has been reported to work, with **Video over** set to *RTSP*; the Reolink app does not show the channel there, so try 1, 2, 3 and so on.
-
-**On a device without a screen**, such as an Echo Dot running Kiosk Satellite, the plugin plays only the chime on a press: no call screen, video or talking. **Ring on this device**, **Play a chime**, **Chime volume**, *Last ring* and the *Doorbell pressed* trigger work as on a panel, so the Dot can ring along with the panels and be silenced the same way. **Check** tests only the button presses there. The video, talk and card settings can be ignored on such a device.
+**On a device without a screen**, such as an Echo Dot running Kiosk Satellite, the plugin plays only the chime on a press: no call screen, video or talking. **Check** tests only the ring entity there.
 
 ## Installation
 
-### Community Plugins (Recommended)
-
-Reolink Doorbell Intercom is listed in [Community Plugins](https://kiosksatellite.com/plugins/). Use the button below to open it in your Kiosk Satellite and install it.
-
-[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=patrick11994/ks-reolink-doorbell-intercom)
-
-Or search for `Reolink Doorbell Intercom` in **Settings > Plugin Manager > Browse plugins** in Kiosk Satellite.
-
-### Manual
-
 1. Open **Settings > Plugin Manager** in Kiosk Satellite and turn on **Enable Plugins**.
-2. Choose **Add plugin**, paste `https://github.com/patrick11994/ks-reolink-doorbell-intercom` and choose **Preview**.
+2. Choose **Add plugin**, paste `https://github.com/mikaelnelson/ks-aqara-doorbell-intercom` and choose **Preview**.
 3. Review the plugin and choose **Trust and install**.
 
 ## Setup
 
-1. In the Reolink app, create a **separate user** for the panel under **User management**. A normal (non-admin) user is enough for button presses, video and talking. If the app shows **Share Device** instead of User management, use the doorbell's own login: **admin** and the doorbell's password. A Share Device login does not work.
-2. Enable the plugin, and fill in **Doorbell address**, **Username** and **Password**.
-3. Press **Check**. It should say that button presses, video and talking all work. If not, it tells you what to change.
-4. Optional: under **Actions**, open **Open** and turn on **Show in kiosk menu**. You can then look outside from the menu.
-5. Optional: under **Gestures**, use the **Doorbell pressed** trigger to run something on every ring, such as showing a Home Assistant view.
-6. Optional: under **Call buttons** and **Cards**, add the buttons and states you want on the call screen. See [Call buttons](#call-buttons) and [Cards](#cards).
+1. In the Aqara Home app, turn on **RTSP LAN Preview** for the doorbell and note its username and password. Give the doorbell a fixed address in your router.
+2. Enable the plugin, and fill in **Doorbell address**, **RTSP username** and **RTSP password**.
+3. Choose the **Ring entity**: the Home Assistant entity that turns on when someone presses the doorbell.
+4. Press **Check**. It should say that the ring entity, video and talking all work. If not, it tells you what to change.
+5. Optional: under **Actions**, open **Open** and turn on **Show in kiosk menu**, to look outside from the menu.
+6. Optional: under **Call buttons** and **Cards**, add the buttons and states you want on the call screen.
 
 ## Settings
 
 | Group | Setting | What it does | Default |
 |---|---|---|---|
-| Doorbell | **Doorbell address** | IP address or hostname of the doorbell, or of the NVR it is connected to | |
-| Doorbell | **Username** / **Password** | A Reolink user on the doorbell. The password is stored as a masked secret. | |
-| Doorbell | **Channel** | Only for a doorbell connected to a Reolink NVR or Home Hub: its channel there, as the Reolink app shows it (or try 1, 2, 3 and so on) | 1 |
+| Doorbell | **Doorbell address** | IP address or hostname of the doorbell | |
+| Doorbell | **RTSP username** / **RTSP password** | The login RTSP LAN Preview shows in the Aqara Home app. The password is stored as a masked secret. | |
+| Doorbell | **Ring entity** | The Home Assistant entity that says the doorbell was pressed. See [What counts as a press](#what-counts-as-a-press). | none |
 | Doorbell | **Name** | Shown at the top of the call screen. Empty shows *Front door*. | empty |
-| Doorbell | **Check the doorbell** | Tests button presses, video and talking with your settings, and whether this device can play the video | |
-| Ringing | **Ring on this device** | Off: a press plays no chime, does not wake the screen and does not open the call screen here; Last ring and the *Doorbell pressed* trigger still follow presses. Also a switch in Home Assistant, see [In Home Assistant](#in-home-assistant). | on |
-| Ringing | **Play a chime** | A ding-dong when the button is pressed | on |
-| Ringing | **Chime volume** | How loud the chime itself is, 5 to 100. 40 is a soft chime. | 40 |
-| Ringing | **Chime sound** | Which Android volume the chime follows: *Notifications*, *Media* or *Alarm* | Notifications |
-| Ringing | **Pause music** | *Off*, *At the ring* or *At Speaker or Answer*. Pauses the kiosk's music during a call and resumes it when the call screen closes, but only music that was playing. Opened by hand, it pauses once Speaker or Microphone is on. | Off |
-| Ringing | **Wake the screen** | Turns the screen on and closes the screensaver on a ring | on |
-| Ringing | **Restore the screen** | *When not answered*, *Always* or *Never*. After a ring woke the screen, turns it off again or starts the screensaver again once the call screen closes, whichever it was doing before. The dashboard stays as it was. *When not answered* skips this when someone pressed Speaker or Answer. | When not answered |
-| Ringing | **Start with the speaker on** | A ring opens the call with the door's sound on and your microphone off, instead of the ring screen. Turning the microphone on answers it. Until then, it closes after **Close the viewer after**, as a ring does. | off |
-| Ringing | **Close the viewer after** | 30 seconds to 5 minutes, or Off. Counts only while it rings untouched. | 1 minute |
-| Ringing | **End a call after** | 5, 10 or 30 minutes, or Off. Counts from Answer, Speaker or opening it by hand, so a forgotten call does not keep the room on the line. | 10 minutes |
-| Video and audio | **Video** | *Main* (sharp; 2560×1920 on a Video Doorbell PoE) or *Sub* (light; 640×480 there). Pick Sub if the picture stays black. | Main |
+| Doorbell | **Check the doorbell** | Tests the ring entity, video, this device's decoder and talking | |
+| Ringing | **Ring on this device** | Off: a press plays no chime, does not wake the screen and does not open the call screen here; Last ring and the *Doorbell pressed* trigger still follow presses. Also a switch in Home Assistant. | on |
+| Ringing | **Play a chime**, **Chime volume**, **Chime sound** | The ding-dong on a press, how loud it is (5 to 100), and which Android volume it follows | on, 40, Notifications |
+| Ringing | **Pause music** | *Off*, *At the ring* or *At Speaker or Answer* | Off |
+| Ringing | **Wake the screen**, **Restore the screen** | Turns the screen on at a ring, and back off or to the screensaver afterwards | on, When not answered |
+| Ringing | **Start with the speaker on** | A ring opens the call with the door's sound on and your microphone off | off |
+| Ringing | **Close the viewer after**, **End a call after** | How long an unanswered ring and a call may last | 1 minute, 10 minutes |
+| Video and audio | **Video** | *ch2* (lighter), *ch1* (the full picture), *ch3* (the lightest) or *Custom URL* | ch2 |
+| Video and audio | **Stream URL** | With *Custom URL*: any `rtsp://` address, such as a go2rtc or Scrypted rebroadcast of the doorbell. Without a login in it, the RTSP username and password are used. | |
 | Video and audio | **Call volume** | How loud the doorbell plays on the panel. The slider on the call screen changes it too. | 70 |
-| Video and audio | **Talk mode** | *Hands free* keeps the microphone open during a call. *Push to talk* sends your voice only while you hold the microphone button, and turns the door's sound down meanwhile, so the door cannot hear itself. | Hands free |
+| Video and audio | **Talk mode** | *Push to talk* sends your voice only while you hold the microphone button. *Hands free* sends it for the whole call, but the doorbell mutes its own sound while it receives your voice, so you then do not hear the door. | Push to talk |
+| Video and audio | **Voice Boost** | Raises your voice automatically before it goes to the door, as the Aqara Home app does: the doorbell plays it as loud as it arrives | on |
 | Video and audio | **Language** | Automatic (the panel's Android language), or one of the [translations](#translations) | Automatic |
-| Call screen | **Call buttons** | The round buttons at the bottom of the call screen, in their order. See [Call buttons](#call-buttons). | Answer, Speaker, Hang up |
-| Call screen | **Cards** | Cards on the call screen. See [Cards](#cards). | none |
-| Call screen | **Landscape column** | On a landscape screen, where the buttons and cards sit in the columns beside the picture: *At the bottom*, *Centred* or *At the top* | At the bottom |
-| Advanced | **Button presses over** | *Automatic* (Baichuan, and ONVIF if the doorbell refuses it), *Baichuan* or *ONVIF*. ONVIF is for doorbells without Reolink's own protocol, such as the Video Doorbell WiFi Gen 2. | Automatic |
-| Advanced | **Video over** | *Automatic* (Baichuan, and RTSP if Baichuan fails before the first picture), *Baichuan* or *RTSP* | Automatic |
-| Advanced | **Talk over** | *Automatic* (Baichuan, and ONVIF if the doorbell refuses it), *Baichuan* (about 1 s to the door, 16 kHz) or *ONVIF* (about 2 s, 8 kHz) | Automatic |
-| Advanced | **Microphone** | Automatic, or a fixed Android microphone source: Camcorder, Voice communication, Microphone, Voice recognition or Unprocessed | Automatic |
-| Advanced | **Microphone sample rate** | Automatic (16000 Hz, then 48000 Hz, then 8000 Hz), or one fixed rate | Automatic |
-| Advanced | **Android call mode** | Switches Android to call mode on the loudspeaker during a call, which most devices need for echo cancelling | on |
-| Advanced | **RTSP port**, **ONVIF port**, **Baichuan port** | Only if the doorbell uses other ports than the usual ones: RTSP for video over RTSP and talking over ONVIF, ONVIF for button presses over ONVIF, Baichuan (the media port in Reolink's settings) for the rest | 554, 8000, 9000 |
+| Call screen | **Call buttons**, **Cards**, **Landscape column** | See [Call buttons](#call-buttons) and [Cards](#cards) | |
+| Advanced | **Microphone**, **Microphone sample rate**, **Android call mode** | Which Android microphone source and rate, and call mode for echo cancelling | Automatic, Automatic, on |
+| Advanced | **RTSP port**, **Talk control port**, **Talk audio port** | Only if the doorbell uses other ports than the usual ones | 8554, 54324, 54323 |
 
 **Actions:**
 
 | Action | What it does | Dashboard link |
 |---|---|---|
-| **Open** | Opens the call screen without a ring | `ks://plugin/reolink-doorbell/show` |
-| **Test ring** | Does what a real press does | `ks://plugin/reolink-doorbell/testRing` |
-| **Close** | Closes the call screen | `ks://plugin/reolink-doorbell/dismiss` |
+| **Open** | Opens the call screen without a ring | `ks://plugin/aqara-doorbell/show` |
+| **Test ring** | Does what a real press does | `ks://plugin/aqara-doorbell/testRing` |
+| **Close** | Closes the call screen | `ks://plugin/aqara-doorbell/dismiss` |
 
-Point a Home Assistant dashboard button's tap action at a dashboard link to run the action on the panel that shows the dashboard, for example a button that opens the call screen to look outside. Dashboard links need Kiosk Satellite 2026.11.16 or newer.
+### What counts as a press
+
+Kiosk Satellite sends the ring entity's current state when the plugin starts and again whenever it reconnects to Home Assistant, so the plugin only rings on a real change:
+
+- **A binary sensor or input boolean** (or anything else with `on` and `off`): the change from `off` to `on`. The first state after the plugin starts, and `unavailable` or `unknown` turning `on`, never ring.
+- **An event entity** (`event.*`): a new event timestamp. The one already there when the plugin starts, and the old one coming back after `unavailable`, never ring.
+- **Debounce:** a second press within 5 seconds of the last one is ignored. A press while the call screen is already open starts its close timer over and fires *Doorbell pressed*, but does not chime again.
 
 ### In Home Assistant
 
-With Kiosk Satellite's ESPHome connection, each panel shows these next to its other entities in Home Assistant. Each one is the same as the setting: changing it in Home Assistant changes the setting, and the other way round.
+With Kiosk Satellite's ESPHome connection, each panel shows these next to its other entities in Home Assistant:
 
 | Entity | Type |
 |---|---|
-| **Ring on this device** | Switch. Off: the panel stays dark and silent on a press, for example in a bedroom while someone sleeps |
-| **Play a chime** | Switch |
-| **Wake the screen** | Switch |
+| **Ring on this device** | Switch. Off: the panel stays dark and silent on a press |
+| **Play a chime**, **Wake the screen** | Switches |
 | **Chime volume** | Number, 5 to 100 |
 | **Last ring** | When the doorbell last rang, also while ringing is off |
-| **Doorbell connection** | Whether the panel is connected to the doorbell |
+| **Ring entity** | Whether Home Assistant sends the ring entity: *connected*, *connecting* or *ring entity unavailable* |
 
-With **Play a chime** and **Wake the screen** off, the call screen still opens, quietly; with **Ring on this device** off, it does not.
-
-**Triggers**, for Gestures:
-
-| Trigger | When |
-|---|---|
-| **Doorbell pressed** | Someone presses the doorbell |
-| **Call screen opened** | The call screen opens, after a ring or by hand |
-| **Call screen closed** | The call screen closes, however it closes |
-| **Answered** | Someone answers a ring: Answer, or the first hold of Talk |
-| **Missed ring** | A ring closes by itself after **Close the viewer after**, without anyone pressing Speaker or Answer |
+**Triggers**, for Gestures: **Doorbell pressed**, **Call screen opened**, **Call screen closed**, **Answered** and **Missed ring**.
 
 ### Call buttons
 
@@ -179,46 +139,38 @@ The card's colour follows the state the way Home Assistant does: a light that is
 
 ## Good to know
 
-- **Talking has a delay of about 1 second.** The plugin talks the way the Reolink app does, over Reolink's own protocol, in 16 kHz audio: measured at the door, your voice arrives 1.05 s after the panel sends it. Over the ONVIF backchannel (the **Talk over** setting, or the fallback) the doorbell itself holds about 2.1 s of audio before it plays it, and the sound is 8 kHz telephone quality. A *Microphone active* label reminds you while the microphone is on.
-- **The doorbell's speaker stays free until you talk.** Over Baichuan, the plugin opens talk only while the microphone is on, so the doorbell plays its own ring tone in full, and a Quick Reply from Home Assistant or a card works while the panel rings. Over ONVIF, talk opens at the ring, because the doorbell drops audio until its 2-second buffer has filled.
-- **Echo.** The doorbell's sound plays as call audio, in Android's call mode on the loudspeaker, and Android's echo canceller is attached to the microphone where the device has one. That keeps the panel's own speaker out of the microphone on most devices. Echo cancelling usually works best with **Microphone** set to *Voice communication*. If a visitor hears themselves, try that, turn the **Call volume** down, or set **Talk mode** to *Push to talk*. On an Echo Show, the Show's own echo cancelling is made for its wake word, and push to talk works best.
-- **The wake word** pauses during a call. While the doorbell's sound plays or the microphone is on, the plugin mutes Kiosk Satellite's wake word, so the door cannot trigger the assistant, and then unmutes it afterwards. A wake word you muted yourself stays muted.
-- **Cards follow their entities only while the call screen is open**, through Kiosk Satellite's own Home Assistant connection, so the plugin never sees your Home Assistant address or token. When a card runs a Home Assistant service, Kiosk Satellite shows its own confirmation toast, as it does for gestures; the *Gesture actions* entry under Device > User Interface > Show system toast notifications turns those off, for gestures too.
-- **Which microphone.** Panels differ in which Android microphone source really works; on an RK3576 panel only *Camcorder* does. **Automatic** uses the first source that opens, Camcorder first, and keeps it for the whole call. If the door does not hear you, pick another one under **Microphone**. If the door hears loud noise instead of you, try another **Microphone sample rate**: on an Echo Show, 48000 Hz gives noise and 16000 Hz is clean.
+- **The door is silent while you talk.** The doorbell mutes its own sound while it receives your voice, so the plugin defaults to *Push to talk* and opens the voice session only while you hold the button: let go and you hear the door again.
+- **The picture can take a few seconds to appear when connecting straight to the doorbell.** The doorbell sends a full picture every 2 seconds on ch2, but for the first seconds of a new connection its RTSP server drops parts of those large frames, so the first whole one can come 5 to 8 seconds in, longer while other viewers connect too. A rebroadcast that keeps one connection to the doorbell open, such as Scrypted's or go2rtc's, avoids this: set **Video** to *Custom URL* and paste its RTSP address. The picture then shows at once, and talking still goes straight to the doorbell.
+- **Only one voice session at a time.** The doorbell takes one talk session at once. While the Aqara Home app talks to the door, the panel cannot, and the other way round. The plugin opens talk only while the microphone is on, so the doorbell's own sounds play the rest of the time.
+- **Echo.** The doorbell's sound plays as call audio, in Android's call mode on the loudspeaker, with Android's echo canceller on the microphone where the device has one. If a visitor hears themselves in *Hands free*, set **Microphone** to *Voice communication* or turn the **Call volume** down.
+- **The wake word** pauses during a call, so the door cannot trigger the assistant.
+- **Cards follow their entities only while the call screen is open**, through Kiosk Satellite's own Home Assistant connection, so the plugin never sees your Home Assistant address or token.
 
 ## Privacy and security
 
-- **Nothing leaves your network.** The plugin connects only to the doorbell, on three ports: 9000 (button presses, video and sound, and talking), 554 (RTSP and the ONVIF audio backchannel, when the plugin falls back to them, and for the Check button) and 8000 (button presses over ONVIF, for doorbells without Baichuan), or the ports set under **RTSP port**, **ONVIF port** and **Baichuan port**. It has no analytics, and it contacts no other service. The optional cards read the entities you pick and run the actions you pick through Kiosk Satellite's own Home Assistant connection; the plugin never gets its address or token.
-- **The doorbell password** is stored as a Kiosk Satellite secret setting. Plugin Manager and Remote Admin mask it. Use a separate, non-admin Reolink user for the panel.
-- **The connections are not encrypted.** Reolink's local protocols are not, so keep the doorbell and the panel on a trusted network.
-- **The microphone** is only on during a call. In *Hands free* it is on while the call screen shows **Microphone** as on. In *Push to talk* it stays open (muted) from the first hold until the call ends, so the next hold starts at once and Android may show its microphone indicator meanwhile; your voice is only sent while you hold the button. Every call ends after **End a call after**. Nothing is recorded or stored.
-- **What the doorbell sends is size-limited.** The plugin runs inside Kiosk Satellite, so it caps every answer, header line, video frame and push, and refuses XML with a DOCTYPE. A broken or hostile device on the network cannot take the app down.
+- **Nothing leaves your network.** The plugin connects only to the doorbell: RTSP on 8554 for video and sound, and the local talk session on 54324 (TCP) and 54323 (UDP), or the ports set under Advanced. With *Custom URL*, it connects to that address instead for video. It has no analytics and contacts no other service. The ring entity and the cards go through Kiosk Satellite's own Home Assistant connection.
+- **The RTSP password** is stored as a Kiosk Satellite secret setting. Plugin Manager and Remote Admin mask it.
+- **The connections are not encrypted.** The doorbell's local protocols are not, so keep the doorbell and the panel on a trusted network.
+- **The microphone** is only on during a call, and every call ends after **End a call after**. Nothing is recorded or stored.
 - **The plugin runs inside Kiosk Satellite** with its permissions, like every plugin. Review the code before you trust it.
 
 ## Troubleshooting
 
 | What you see | What to check |
 |---|---|
+| **Check** says to choose a Ring entity, or that Home Assistant sent nothing | Pick the entity, and check Kiosk Satellite's Home Assistant connection |
+| **Check** says the ring entity is unavailable | The doorbell's link to Home Assistant (Matter, HomeKit), or the entity's name |
 | **Check** says it cannot reach the doorbell | The address, and that the panel and the doorbell are on the same network |
-| **Check** says the username or password is refused | Try the same user in the Reolink app |
-| **Check** says video does not work | Turn on RTSP in the Reolink app's Server Settings |
-| **Check** says this device cannot play the main stream | Set **Video** to *Sub (light)*. Some devices, such as the Echo Show 5 and 8, cannot play the doorbell's full picture, and some cannot play H.265, which the Video Doorbell WiFi Gen 2's main stream is |
-| **Check** says video only comes over RTSP | Set **Video over** to *RTSP*, so the picture does not wait for Baichuan first |
-| A doorbell behind an NVR does not ring | Check **Channel**. The Logs say on which channel a press came in (*events: a doorbell press on channel …*) |
-| The picture takes about a second to show | The plugin fell back to RTSP. The Logs say so (*video: falling back to RTSP*). |
-| **Check** says there is no talk channel | Turn on ONVIF in the Reolink app's Server Settings |
-| The door hears you about 2 seconds late | The doorbell refused Baichuan talk and the plugin fell back to ONVIF. The Logs say so (*talk: falling back to the ONVIF backchannel*). |
-| The call screen stays on *Connecting to the doorbell…* | Run **Check**. Then look at Kiosk Satellite's **Logs** (in the settings or in Remote Admin). The plugin writes what failed there. |
+| **Check** says the RTSP username or password is refused | Use the ones RTSP LAN Preview shows in the Aqara Home app. They change when RTSP LAN Preview is turned off and on. |
+| **Check** says video does not work | Turn on RTSP LAN Preview, and make sure the doorbell is wired: on batteries it has no RTSP |
+| **Check** says this device cannot play ch1 | Set **Video** to *ch2* or *ch3* |
+| **Check** says the doorbell did not accept a voice session | Close any live view with talking in the Aqara Home app, and press Check again |
+| The panel does not ring | Look at the **Ring entity** reading and Kiosk Satellite's **Logs** (*ring: …*). The entity must go from `off` to `on` |
 | The door does not hear you | Try another source under **Microphone**, and check that Kiosk Satellite has the microphone permission |
-| The door hears noise instead of your voice | Try another **Microphone sample rate**. The Logs show which source and rate a call used (*microphone: live, …*). |
-| The door hears itself (echo or a feedback loop) | Set **Microphone** to *Voice communication*, and keep **Android call mode** on |
-| The door hears itself even with *Voice communication* | Lower the **Call volume**, or set **Talk mode** to *Push to talk* |
-| Sound or the microphone stops working in a call | Turn off **Android call mode** |
-| The chime is too quiet | Raise **Chime volume**. If it is still quiet, set **Chime sound** to *Media*, the volume most tablets show, or to *Alarm*. |
-| The picture stays black, but sound works | Try **Video** set to *Sub*. If it stays black, the Logs' *video decoder:* lines name the decoder, what the stream declares and where decoding failed: please add them to an issue. |
-| A card shows *Unavailable* | Check Kiosk Satellite's Home Assistant connection, and that the entity still exists |
-| A card does nothing | Check its **Action**. The Logs say what happened (*card: … failed: …*). |
-| You hear nothing with Speaker on | Raise the slider on the call screen. It sets Android's call volume, which is separate from the media volume. Where Android does not let that change (the Logs then say *played by the plugin*), the plugin sets the level itself. |
+| The door hears you too quietly | Keep **Voice Boost** on, and try another source under **Microphone** |
+| The door hears your voice distorted | Turn off **Voice Boost** |
+| The door hears noise instead of your voice | Try another **Microphone sample rate** |
+| The picture stays black, but sound works | Set **Video** to a lighter stream. The Logs' *video decoder:* lines say where decoding failed. |
 
 ## Translations
 
@@ -228,35 +180,35 @@ The call screen, the messages, the readings and the Check button's results can b
 
 | Language | Translated | Out of date | File |
 | --- | --- | --- | --- |
-| Nederlands | 100% (96 of 96) | – | [`nl.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/nl.properties) |
-| Português (Brasil) | 92% (89 of 96) | – | [`pt-BR.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/pt-BR.properties) |
-| Deutsch | 40% (39 of 96) | – | [`de.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/de.properties) |
-| Français | 92% (89 of 96) | – | [`fr.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/fr.properties) |
-| Hrvatski | 85% (82 of 96) | – | [`hr.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/hr.properties) |
-| Italiano | 86% (83 of 96) | – | [`it.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/it.properties) |
-| Polski | 92% (89 of 96) | – | [`pl.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/pl.properties) |
-| Español | 92% (89 of 96) | – | [`es.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/es.properties) |
-| 中文（中国大陆） | 92% (89 of 96) | – | [`zh-CN.properties`](https://github.com/patrick11994/ks-reolink-doorbell-intercom/blob/main/assets/i18n/zh-CN.properties) |
+| Nederlands | 80% (72 of 90) | – | [`nl.properties`](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/blob/main/assets/i18n/nl.properties) |
+| Português (Brasil) | 74% (67 of 90) | – | [`pt-BR.properties`](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/blob/main/assets/i18n/pt-BR.properties) |
+| Deutsch | 43% (39 of 90) | – | [`de.properties`](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/blob/main/assets/i18n/de.properties) |
+| Français | 74% (67 of 90) | – | [`fr.properties`](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/blob/main/assets/i18n/fr.properties) |
+| Hrvatski | 68% (62 of 90) | – | [`hr.properties`](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/blob/main/assets/i18n/hr.properties) |
+| Italiano | 68% (62 of 90) | – | [`it.properties`](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/blob/main/assets/i18n/it.properties) |
+| Polski | 74% (67 of 90) | – | [`pl.properties`](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/blob/main/assets/i18n/pl.properties) |
+| Español | 74% (67 of 90) | – | [`es.properties`](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/blob/main/assets/i18n/es.properties) |
+| 中文（中国大陆） | 74% (67 of 90) | – | [`zh-CN.properties`](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/blob/main/assets/i18n/zh-CN.properties) |
 
 <!-- /translations -->
 
-**The easiest way is the [translation page](https://patrick11994.github.io/ks-reolink-doorbell-intercom/translate.html).** Pick a language, or start a new one, and translate the texts in your browser: it shows what each text is for, what still needs work, and warns when a `{placeholder}` goes missing. When you're done, it copies the result for a translation issue, or saves it as a file. Nothing is uploaded until you post the issue.
+**The easiest way is the [translation page](https://mikaelnelson.github.io/ks-aqara-doorbell-intercom/translate.html).** Pick a language, or start a new one, and translate the texts in your browser: it shows what each text is for, what still needs work, and warns when a `{placeholder}` goes missing. When you're done, it copies the result for a translation issue, or saves it as a file. Nothing is uploaded until you post the issue.
 
 You can also edit a file by hand. **To improve a language** in the table: open its file. Each line starting with `# TODO` still needs work: a missing text (remove `# TODO `, then translate after the `=`), or a text whose English changed (fix the line below it, then remove the `# TODO update` line).
 
 **To add a language:** copy [`en.properties`](assets/i18n/en.properties) to a file named after the language code, such as `de.properties` for German, and translate everything after each `=`.
 
-Either way, keep the words in braces, such as `{name}`, exactly as they are: the plugin fills them in. Then [open a translation issue](https://github.com/patrick11994/ks-reolink-doorbell-intercom/issues/new?template=translation.yml) with the file attached. GitHub does not accept `.properties` files, so rename it to `.txt` first, such as `de.properties.txt`. The translation comes in the next release.
+Either way, keep the words in braces, such as `{name}`, exactly as they are: the plugin fills them in. Then [open a translation issue](https://github.com/mikaelnelson/ks-aqara-doorbell-intercom/issues/new?template=translation.yml) with the file attached. GitHub does not accept `.properties` files, so rename it to `.txt` first, such as `de.properties.txt`. The translation comes in the next release.
 
 Texts a translation leaves out show in English. With **Language** on *Automatic*, the plugin follows the panel's Android language: a file for the language and region first (`pt-BR`), then the language (`pt`), then English. The settings page itself stays in English: Kiosk Satellite shows plugin settings as they are written.
 
 ## Building
 
-You need JDK 17 or newer, Python 3 and an Android SDK with a platform and build-tools. Set `JAVA_HOME` and `ANDROID_HOME`.
+You need JDK 17 or newer, Python 3 and an Android SDK with `platforms;android-35` and `build-tools;35.0.0`. Set `JAVA_HOME` and `ANDROID_HOME`.
 
 ```sh
 python3 tools/test.py     # unit tests, with a fake doorbell
-python3 tools/build.py    # dist/reolink-doorbell-<version>.zip
+python3 tools/build.py    # dist/aqara-doorbell-<version>.zip
 ```
 
 To test a local build, install the ZIP through **Plugin Manager > Developer Tools > Install from ZIP**.
@@ -267,18 +219,11 @@ Releases are immutable, so a release is never published by hand. The GitHub Acti
 2. Push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`
 3. The workflow tests, builds with the tag as the version, attaches the files to the draft and publishes it.
 
-If the workflow fails, the draft stays. Fix the cause and run it again with `gh workflow run build.yml --ref vX.Y.Z`. Do not publish the draft yourself: once a tag has been on a published immutable release, it can never take files again.
-
 ## Credits
 
-- Plugin SDK, template and build tools: [Kiosk Satellite plugin template](https://github.com/jxlarrea/kiosk-satellite-plugins) (Apache-2.0)
-- Reolink's Baichuan protocol, for the button presses, was learned from [reolink_aio](https://github.com/starkillerOG/reolink_aio) (MIT). The plugin reimplements it and copies no code.
-- Talking over Baichuan was first learned from [neolink](https://github.com/QuantumEntangledAndy/neolink) (AGPL-3.0); the exact audio format the doorbell wants was then checked against the Reolink app's own traffic. No code was copied.
-- Doorbells behind an NVR: the message layout for streams through a recorder was learned from [reostream](https://github.com/VoltTech21/reostream)'s protocol notes (AGPL-3.0), with neolink. No code was copied.
-- Talking over the ONVIF audio backchannel follows the approach of [Scrypted](https://github.com/koush/scrypted)'s Reolink and ONVIF plugins. No code was copied.
-- The interface follows ideas from [UniFi Protect Doorbell](https://github.com/mark-andrew/kiosk-satellite-unifi-doorbell) and [Kiosk Phone](https://github.com/mpjanofsky/kiosk-phone).
-
-Built with a lot of help from Claude.
+- The plugin itself: [Reolink Doorbell Intercom](https://github.com/patrick11994/ks-reolink-doorbell-intercom) by patrick11994 (Apache-2.0), which this project forks.
+- Plugin SDK, template and build tools: [Kiosk Satellite plugin template](https://github.com/jxlarrea/kiosk-satellite-plugins) (Apache-2.0).
+- The Aqara doorbell's local talk protocol was learned from [aqara-doorbell](https://github.com/absent42/aqara-doorbell) by absent42 (MIT), which reverse-engineered it from the Aqara Home app. The plugin reimplements it in Java and copies no code.
 
 ## License
 

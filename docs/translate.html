@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Translate Reolink Doorbell Intercom</title>
+<title>Translate Aqara Doorbell Intercom</title>
 <style>
   :root {
     --bg: #f6f5f2; --panel: #ffffff; --text: #1f2328; --muted: #5d636b; --line: #dcdad4;
@@ -100,7 +100,7 @@
 </head>
 <body>
 <main>
-  <h1>Translate Reolink Doorbell Intercom</h1>
+  <h1>Translate Aqara Doorbell Intercom</h1>
   <p class="lead">Translate the texts on the call screen, the status and the Check button. Your work stays in this browser until you send it in an issue; nothing is uploaded.</p>
 
   <ol class="steps" aria-label="Steps">
@@ -179,11 +179,11 @@
 
 <script>
 (() => {
-  const REPO = 'https://github.com/patrick11994/ks-reolink-doorbell-intercom';
+  const REPO = 'https://github.com/mikaelnelson/ks-aqara-doorbell-intercom';
   const params = new URLSearchParams(location.search);
   // On GitHub Pages the texts come from the repository; served locally, from the files next to this page.
   const BASE = location.hostname.endsWith('github.io')
-    ? 'https://raw.githubusercontent.com/patrick11994/ks-reolink-doorbell-intercom/' + (params.get('ref') || 'main') + '/'
+    ? 'https://raw.githubusercontent.com/mikaelnelson/ks-aqara-doorbell-intercom/' + (params.get('ref') || 'main') + '/'
     : '../';
   const LINE = /^([A-Za-z0-9_.-]+)=(.*)$/;
   const TODO = '# TODO ', UPDATE = '# TODO update, English now: ', WAS = '# TODO update, English was: ';
@@ -442,7 +442,7 @@
 
   /** The file, in the layout the repository's tools/translations.py reads and writes. */
   function file() {
-    const out = ['# Reolink Doorbell Intercom: the plugin\'s own texts in ' + (name || code) + '. Made with the translation page.'];
+    const out = ['# Aqara Doorbell Intercom: the plugin\'s own texts in ' + (name || code) + '. Made with the translation page.'];
     for (const item of english) {
       if (item.heading !== undefined) { out.push('', '# ' + item.heading); continue; }
       const e = entries[item.key];
