@@ -19,8 +19,7 @@ final class CallVolume {
 
     /**
      * Sets the call volume, 0 to 100 percent, remembering the level from before the first change. Returns null when
-     * Android took it, or what it left the volume at when it did not (a fixed-volume device, such as an Echo Show
-     * image), so the plugin can turn its own playback down instead.
+     * Android took it, or what it left the volume at when it did not (a fixed-volume device), so the plugin can turn its own playback down instead.
      */
     synchronized String apply(int percent) {
         reached = 100;  // a fixed or refused volume: taken as playing as is

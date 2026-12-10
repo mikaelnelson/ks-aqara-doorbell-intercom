@@ -432,7 +432,7 @@ public final class AqaraPlugin implements KioskPlugin, RingController.Actions {
     // Guarded by its own lock, never the plugin's: the controller calls back into that one while holding its own.
     private final PressGate pressGate = new PressGate();
     private volatile ScreenRestore screenRestore = new ScreenRestore();  // new each session: events are not replayed
-    // A device without a screen, such as an Echo Dot (#20): a press only plays the chime there, never the call screen.
+    // A device without a screen, such as a smart speaker: a press only plays the chime there, never the call screen.
     private volatile boolean headless;
 
     private static boolean headless(PluginHost host) {
@@ -1059,8 +1059,8 @@ public final class AqaraPlugin implements KioskPlugin, RingController.Actions {
     }
 
     /**
-     * Android's call volume where it can be changed; where it cannot (a fixed-volume device, such as the Echo Show
-     * image, or one that keeps its own level), the door's own playback is turned down instead.
+     * Android's call volume where it can be changed; where it cannot (a fixed-volume device, or
+     * one that keeps its own level), the door's own playback is turned down instead.
      */
     private synchronized void applyCallVolume(int percent, boolean report) {
         CallVolume volume = callVolume;

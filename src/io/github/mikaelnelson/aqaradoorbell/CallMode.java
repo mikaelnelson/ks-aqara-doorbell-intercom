@@ -8,8 +8,8 @@ import android.os.Build;
 
 /**
  * Android's call mode for the length of a call. Most devices only cancel the echo of their own speaker while the
- * audio mode is MODE_IN_COMMUNICATION (an Amazon Fire tablet loops the door audio back otherwise); the RK3576 panel
- * suppresses it without. Call mode would send call audio to a phone's earpiece, so the loudspeaker is chosen
+ * audio mode is MODE_IN_COMMUNICATION (some tablets loop the door audio back otherwise); a few panels suppress it
+ * without. Call mode would send call audio to a phone's earpiece, so the loudspeaker is chosen
  * explicitly. Whatever was set before is put back afterwards.
  */
 final class CallMode {

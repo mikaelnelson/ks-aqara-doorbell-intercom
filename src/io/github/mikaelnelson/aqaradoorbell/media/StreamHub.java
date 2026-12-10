@@ -75,7 +75,7 @@ public final class StreamHub implements MediaStream {
             Sdp.Track audioTrack = sdp.receive("audio");
             if (videoTrack == null) throw new java.io.IOException("the doorbell offers no video track");
             if (videoTrack.clock > 0) videoClock = videoTrack.clock;
-            // H.264, or H.265 as the Video Doorbell WiFi Gen 2 sends its main stream (#17).
+            // H.264, or H.265, which some cameras send on their main stream.
             boolean hevc = videoTrack.codec.equals("H265") || videoTrack.codec.equals("HEVC");
             H264Depacketizer h264 = hevc ? null : new H264Depacketizer(this::onAccessUnit);
             H265Depacketizer h265 = hevc ? new H265Depacketizer(this::onAccessUnit) : null;

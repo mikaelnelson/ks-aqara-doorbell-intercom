@@ -27,7 +27,7 @@ public final class SpsInfo {
      * reordering the level allows, and may hold back as many pictures as fit its buffer before showing each: the
      * doorbell's main stream, at level 5.1 and 2560x1920, nine pictures, 450 ms. An SPS without VUI gets VUI with only
      * the promise; one with VUI but no bitstream_restriction, as a Scrypted rebroadcast sends (timing info, level 5.1
-     * at 1280x960), keeps its VUI and gets the promise added: the Echo Show 8's decoder held each picture 120 ms
+     * at 1280x960), keeps its VUI and gets the promise added: one panel's decoder held each picture 135 ms
      * without it. Only for a stream that does not reorder, such as the doorbell's: its frames arrive in the order they
      * were filmed.
      */

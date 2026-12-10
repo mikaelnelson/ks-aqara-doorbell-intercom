@@ -8,7 +8,7 @@ import static io.github.mikaelnelson.aqaradoorbell.PressGate.Result.SILENT_PRESS
 import java.util.HashMap;
 import java.util.Map;
 
-/** A device without a screen, such as an Echo Dot (#20): presses only chime, and nothing reaches the call screen. */
+/** A device without a screen, such as a smart speaker: presses only chime, and nothing reaches the call screen. */
 public final class HeadlessTest {
     public static void main(String[] args) {
         // Presses never go to the call screen without a screen, whatever Ring on this device says; with one, as before.

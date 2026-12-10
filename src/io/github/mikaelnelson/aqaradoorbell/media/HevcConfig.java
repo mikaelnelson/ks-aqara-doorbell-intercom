@@ -7,7 +7,7 @@ import java.util.Locale;
 
 /**
  * The H.265 parameter sets at the start of a keyframe (Annex B): VPS, SPS and PPS, which a decoder takes together as
- * csd-0, and the profile, level and size the SPS declares. The Video Doorbell WiFi Gen 2 sends its main stream as H.265.
+ * csd-0, and the profile, level and size the SPS declares. Some cameras send their main stream as H.265.
  */
 public final class HevcConfig {
     static final int VPS = 32, SPS = 33, PPS = 34;

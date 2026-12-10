@@ -40,7 +40,7 @@ final class Chime {
             : "Alarm".equals(stream) ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION_RINGTONE;
         AudioTrack track = null;
         try {
-            // Streamed, not static: an Echo Dot cannot create a static track at all (#20), streaming plays everywhere.
+            // Streamed, not static: some devices cannot create a static track at all, streaming plays everywhere.
             AudioFormat format = new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE)
                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build();
             int buffer = Math.max(AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT) * 2, RATE / 5 * 2);
@@ -78,7 +78,7 @@ final class Chime {
         }
     }
 
-    /** Says so when the Android volume the chime follows is all the way down, such as the ring volume on an Echo Dot (#20). */
+    /** Says so when the Android volume the chime follows is all the way down, such as the ring volume on some smart speakers. */
     private static void muted(String stream, int usage, Consumer<String> log) {
         try {
             Context app = app();

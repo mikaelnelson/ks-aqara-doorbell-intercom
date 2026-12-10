@@ -7,7 +7,7 @@ import java.util.Base64;
 
 public final class AvcConfigTest {
     public static void main(String[] args) {
-        // The Video Doorbell PoE's sub stream: High profile, level 5.1, though it is only 640x480.
+        // A camera's sub stream: High profile, level 5.1, though it is only 640x480.
         byte[] sps = Base64.getDecoder().decode("Z2QAM6wVFKCgPZA=");
         byte[] pps = {0x68, (byte) 0xEE, 0x3C, (byte) 0x80};
         byte[] idr = {0x65, (byte) 0x88, (byte) 0x84, 0x00, 0x33};

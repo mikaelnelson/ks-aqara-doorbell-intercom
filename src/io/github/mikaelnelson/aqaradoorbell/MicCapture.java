@@ -11,10 +11,10 @@ import io.github.mikaelnelson.aqaradoorbell.talk.TalkChannel;
 
 /**
  * The panel microphone into the talk channel, 10 ms at a time. Panels differ in which source really delivers audio:
- * on an RK3576 panel only CAMCORDER does, while MIC, VOICE_COMMUNICATION and VOICE_RECOGNITION go silent. Silence
- * cannot tell a dead source apart, because Rockchip drivers also turn a quiet room into exact zeros, so the source
+ * on some panels only CAMCORDER does, while MIC, VOICE_COMMUNICATION and VOICE_RECOGNITION go silent. Silence
+ * cannot tell a dead source apart, because some audio drivers also turn a quiet room into exact zeros, so the source
  * is picked once per call and kept: the one from the Microphone setting, or in Automatic the first that opens,
- * CAMCORDER first. The rate comes first, because the doorbell talks at 16 kHz: on an Echo Show a
+ * CAMCORDER first. The rate comes first, because the doorbell talks at 16 kHz: on some devices a
  * 48 kHz capture opens fine and delivers loud noise, while 16 kHz is clean, so Automatic tries 16, then 48, then
  * 8 kHz, and the Microphone sample rate setting can fix one. Android's echo canceller is attached where the device has one (it
  * mostly works on Voice communication, in call mode). Records only while the microphone is on.

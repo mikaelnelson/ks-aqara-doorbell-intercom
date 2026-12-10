@@ -104,7 +104,7 @@ public final class RtspSession {
         try {
             response = request("DESCRIBE", url, headers);
         } catch (StatusException missing) {
-            // Newer firmware, such as the Video Doorbell WiFi Gen 2's, serves only the paths the Reolink app names,
+            // Some newer firmware serves only the paths the Reolink app names,
             // /Preview_01_main, and answers the older /h264Preview_01_main with 404 (#13). Remembered for the next
             // session; a remembered path that stops working (another doorbell on the same address) is tried the old way.
             boolean appPath = url.contains("/h264Preview_");

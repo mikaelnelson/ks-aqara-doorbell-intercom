@@ -7,7 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class MediaTest {
-    /** The SDP the Reolink Video Doorbell PoE (fw v3.0.0.6460) answers with the ONVIF backchannel Require header. */
+    /** An SDP as a camera answers it with the ONVIF backchannel Require header. */
     static final String DOORBELL_SDP = "v=0\r\no=- 1792928993004663 1 IN IP4 192.168.1.50\r\ns=Session streamed by \"preview\"\r\ni=reolink rtsp stream\r\nt=0 0\r\n"
         + "a=tool:Reolink Streaming Media 2024.12.11\r\na=type:broadcast\r\na=control:*\r\na=range:npt=now-\r\n"
         + "m=video 0 RTP/AVP 96\r\nc=IN IP4 0.0.0.0\r\nb=AS:8192\r\na=rtpmap:96 H264/90000\r\n"
@@ -152,7 +152,7 @@ public final class MediaTest {
         check(sizes.get(sizes.size() - 1), 6);
     }
 
-    /** H.265 over RTP (RFC 7798), as the Video Doorbell WiFi Gen 2 sends its main stream (#17). */
+    /** H.265 over RTP (RFC 7798), as some cameras send their main stream. */
     static void h265() {
         // Parameter sets from libx265 for a 640x480 picture.
         java.util.Base64.Decoder base64 = java.util.Base64.getDecoder();

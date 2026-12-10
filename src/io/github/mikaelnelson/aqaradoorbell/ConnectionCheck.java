@@ -87,7 +87,7 @@ final class ConnectionCheck {
     }
 
     /**
-     * A device without a screen, such as an Echo Dot: it only plays the chime, so only the ring entity is checked.
+     * A device without a screen, such as a smart speaker: it only plays the chime, so only the ring entity is checked.
      */
     static Result runRing(AqaraPlugin.Settings s, Ring ring, Texts texts) {
         try {

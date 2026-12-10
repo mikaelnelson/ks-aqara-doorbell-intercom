@@ -130,7 +130,7 @@ final class DoorbellView extends FrameLayout {
     private int columnLevel;
     private static final int LOW_BUTTON_DP = 56;
     private int columnPx;  // landscape: each column's width, SIDE_DP plus its share of what the picture leaves
-    // A nearly square screen (an NSPanel Pro) has no room beside the picture: it fills the screen, the controls float
+    // A nearly square screen, such as a small wall panel, has no room beside the picture: it fills the screen, the controls float
     // over it on dark gradients, the cards become a row of round buttons, and during a call the controls hide.
     private boolean overlay;
     private static final float OVERLAY_ASPECT = 1.3f;  // portrait screens lower than this many times their width
@@ -323,7 +323,7 @@ final class DoorbellView extends FrameLayout {
     /** The landscape column's height left for the buttons and cards: less the name, the padding, the volume slider. */
     private float columnSpareDp(int heightPx) {
         // In Kiosk Satellite's own dp, which everything here is drawn in: its UI scale can be larger than Android's
-        // density (an Echo Show), and buttons sized in Android's dp then ran off the bottom of the column.
+        // density on some devices, and buttons sized in Android's dp then ran off the bottom of the column.
         return heightPx / (theme.px(1000) / 1000f) - 54 - 48 - 64;
     }
 

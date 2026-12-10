@@ -85,7 +85,7 @@ final class VideoRenderer implements MediaStream.VideoSink {
 
     /**
      * For the Check button: whether the decoder a call creates can show a picture of this size, or null when it does
-     * not say. A decoder that cannot fails at configure, as the Echo Show 8's does with the main stream.
+     * not say. A decoder that cannot fails at configure, as some do with the main stream.
      */
     static Boolean canPlay(String mime, int width, int height) {
         MediaCodec codec = null;
@@ -254,7 +254,7 @@ final class VideoRenderer implements MediaStream.VideoSink {
                 }
             }
             if (first == null) return;
-            // H.264, or H.265 as the Video Doorbell WiFi Gen 2 sends its main stream (#17).
+            // H.264, or H.265, which some cameras send on their main stream.
             boolean hevc = HevcConfig.is(first.data);
             String mime = hevc ? MediaFormat.MIMETYPE_VIDEO_HEVC : MediaFormat.MIMETYPE_VIDEO_AVC;
             AvcConfig config = hevc ? null : AvcConfig.of(first.data);
@@ -263,11 +263,11 @@ final class VideoRenderer implements MediaStream.VideoSink {
             boolean complete = hevc ? hevcConfig.complete() : config.complete();
             MediaFormat format = MediaFormat.createVideoFormat(mime, size == null ? 1920 : size.width, size == null ? 1080 : size.height);
             // The doorbell's SPS does not say that it never reorders (no bitstream_restriction in its VUI), so a decoder
-            // has to allow for reordering and may hold back pictures: the Echo Show 8's held each 135 ms, up to 500 ms.
+            // has to allow for reordering and may hold back pictures: one panel's held each 135 ms, up to 500 ms.
             // Its frames come in filming order, so the SPS can say there is none.
             // Every keyframe's SPS is replaced the same way. Only for H.264: an H.265 SPS always says how much it reorders.
             byte[] spsIn = hevc ? null : config.sps, spsOut = spsIn == null ? null : SpsInfo.lowDelay(spsIn);
-            // The parameter sets up front as well as in the stream: older decoders, such as MediaTek's, want them there.
+            // The parameter sets up front as well as in the stream: some older decoders want them there.
             if (hevc && complete) {
                 format.setByteBuffer("csd-0", ByteBuffer.wrap(hevcConfig.csd()));
             } else if (complete) {
