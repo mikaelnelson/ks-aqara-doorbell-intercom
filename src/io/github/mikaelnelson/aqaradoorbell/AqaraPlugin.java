@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.mikaelnelson.aqaradoorbell;
 
+import io.github.mikaelnelson.aqaradoorbell.media.Threads;
 import android.content.Context;
 import android.view.Surface;
 import android.view.View;
@@ -115,6 +116,7 @@ public final class AqaraPlugin implements KioskPlugin, RingController.Actions {
     @Override public void start(PluginHost host, Map<String, Object> values) {
         stopped = false;
         this.host = host;
+        Threads.setLog(this::log);  // a failure on one of the plugin's threads lands in its log
         headless = headless(host);
         Texts.setAssets(host::openAsset);  // the language files under assets/i18n
         settings = new Settings(values);
@@ -182,10 +184,10 @@ public final class AqaraPlugin implements KioskPlugin, RingController.Actions {
             thread.setDaemon(true);
             return thread;
         });
-        ticker.scheduleWithFixedDelay(() -> {
+        ticker.scheduleWithFixedDelay(Threads.guard("aqara-ticker", () -> {  // one failed tick must not cancel the rest
             RingController c = controller;
             if (c != null) c.tick();
-        }, 1, 1, TimeUnit.SECONDS);
+        }), 1, 1, TimeUnit.SECONDS);
         publishText("last_ring", texts.lastRingReading(), texts.noneYet());
         publishControls();
         screenRestore = new ScreenRestore();
@@ -758,7 +760,7 @@ public final class AqaraPlugin implements KioskPlugin, RingController.Actions {
         if (h == null) return;
         Settings s = settings;
         Texts t = texts;
-        Thread thread = new Thread(() -> {
+        Threads.start("aqara-check", () -> {
             try {
                 h.setupResult(run, "running", t.checking());
                 ConnectionCheck.Result result = headless ? ConnectionCheck.runRing(s, AqaraPlugin.this::ringStateNow, t)
@@ -776,15 +778,11 @@ public final class AqaraPlugin implements KioskPlugin, RingController.Actions {
             } catch (RuntimeException | LinkageError gone) {
                 // The run or the session ended meanwhile.
             }
-        }, "aqara-check");
-        thread.setDaemon(true);
-        thread.start();
+        });
     }
 
     private static void releaseLater(Runnable release) {
-        Thread thread = new Thread(release, "aqara-cleanup");
-        thread.setDaemon(true);
-        thread.start();
+        Threads.start("aqara-cleanup", release);
     }
 
     // The call's media
@@ -1023,20 +1021,16 @@ public final class AqaraPlugin implements KioskPlugin, RingController.Actions {
         audioRenderer = null;
         if (callVolume != null) callVolume.restore();
         if (callMode != null) callMode.leave();  // here, not on the cleanup thread, so it cannot undo a next call's
-        Thread cleanup = new Thread(() -> {
+        // Each step on its own, so one that fails cannot leave the others holding the microphone, a socket or a codec.
+        Threads.start("aqara-cleanup", () -> {
             // The decoder first: it needs no network, and a quick next ring may need it back (some panels have few).
-            release(oldVideo, oldSurface);
-            try {
-                if (oldStream != null) oldStream.stop();
-            } catch (RuntimeException ignored) {
-                // Going away anyway.
-            }
-            if (oldMic != null) oldMic.release();
-            if (oldTalk != null) oldTalk.stop();
-            if (oldAudio != null) oldAudio.release();
-        }, "aqara-cleanup");
-        cleanup.setDaemon(true);
-        cleanup.start();
+            if (oldVideo != null) Threads.quietly("cleanup: video", oldVideo::release);
+            if (oldSurface != null) Threads.quietly("cleanup: surface", oldSurface::release);
+            if (oldStream != null) Threads.quietly("cleanup: stream", oldStream::stop);
+            if (oldMic != null) Threads.quietly("cleanup: microphone", oldMic::release);
+            if (oldTalk != null) Threads.quietly("cleanup: talk", oldTalk::stop);
+            if (oldAudio != null) Threads.quietly("cleanup: audio", oldAudio::release);
+        });
     }
 
     private void logTalk() {

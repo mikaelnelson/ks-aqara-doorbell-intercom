@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.mikaelnelson.aqaradoorbell;
 
+import io.github.mikaelnelson.aqaradoorbell.media.Threads;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
@@ -62,9 +63,7 @@ final class VideoRenderer implements MediaStream.VideoSink {
     VideoRenderer(Surface surface, Listener listener) {
         this.surface = surface;
         this.listener = listener;
-        thread = new Thread(this::run, "aqara-video");
-        thread.setDaemon(true);
-        thread.start();
+        thread = Threads.start("aqara-video", this::run);
     }
 
     @Override public void onVideo(byte[] annexB, long micros, boolean keyframe) {

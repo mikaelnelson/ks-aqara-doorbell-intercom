@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.mikaelnelson.aqaradoorbell;
 
+import io.github.mikaelnelson.aqaradoorbell.media.Threads;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
@@ -39,9 +40,7 @@ final class AudioRenderer implements MediaStream.AudioSink {
 
     AudioRenderer(Listener listener) {
         this.listener = listener;
-        thread = new Thread(this::run, "aqara-audio");
-        thread.setDaemon(true);
-        thread.start();
+        thread = Threads.start("aqara-audio", this::run);
     }
 
     @Override public void onAudioFormat(byte[] config, int sampleRate) {

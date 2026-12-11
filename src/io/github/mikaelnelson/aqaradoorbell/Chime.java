@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.mikaelnelson.aqaradoorbell;
 
+import io.github.mikaelnelson.aqaradoorbell.media.Threads;
 import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
@@ -26,9 +27,7 @@ final class Chime {
 
     /** percent is the Chime volume setting, stream one of STREAMS; log hears why a chime may stay silent. */
     static void play(int percent, String stream, Consumer<String> log) {
-        Thread thread = new Thread(() -> playNow(percent, stream, log), "aqara-chime");
-        thread.setDaemon(true);
-        thread.start();
+        Threads.start("aqara-chime", () -> playNow(percent, stream, log));
     }
 
     private static void playNow(int percent, String stream, Consumer<String> log) {

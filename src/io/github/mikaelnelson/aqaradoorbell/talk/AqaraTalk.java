@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.mikaelnelson.aqaradoorbell.talk;
 
+import io.github.mikaelnelson.aqaradoorbell.media.Threads;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -73,9 +74,7 @@ public final class AqaraTalk implements TalkChannel {
     @Override public synchronized void start() {
         if (thread != null) return;
         running = true;
-        thread = new Thread(this::run, "aqara-talk");
-        thread.setDaemon(true);
-        thread.start();
+        thread = Threads.start("aqara-talk", this::run);
     }
 
     @Override public void stop() {
@@ -164,17 +163,16 @@ public final class AqaraTalk implements TalkChannel {
                 audio = udp;
             }
             socket.setSoTimeout(0);
-            Thread reader = new Thread(() -> readAcks(in), "aqara-talk-acks");
-            reader.setDaemon(true);
-            reader.start();
+            Threads.start("aqara-talk-acks", () -> readAcks(in));
             queue.dropQuietStart(500);
             listener.onTalkState("open");
             ended = send(out, udp, encoder);
-        } catch (IOException | RuntimeException error) {
+        } catch (Exception | LinkageError error) {
             if (running) listener.onTalkState("talk failed: " + error);
             return;
         } finally {
-            if (encoder != null) encoder.release();
+            final AacEncoder used = encoder;
+            if (used != null) Threads.quietly("talk: encoder release", used::release);
             DatagramSocket udp;
             synchronized (this) {
                 if (control == socket) control = null;
@@ -246,9 +244,10 @@ public final class AqaraTalk implements TalkChannel {
                 if (packet.type == LanPacket.ACK && packet.value == 0) heardAt = now();
             }
         } catch (IOException closed) {
-            if (running) {
-                heardAt = Long.MIN_VALUE / 2;  // the sender reports it on its next frame
-            }
+            // Reported below.
+        } finally {
+            // However the reading ended, the sender reports it on its next frame.
+            if (running) heardAt = Long.MIN_VALUE / 2;
         }
     }
 

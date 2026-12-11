@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.mikaelnelson.aqaradoorbell;
 
+import io.github.mikaelnelson.aqaradoorbell.media.Threads;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
@@ -52,9 +53,7 @@ final class MicCapture {
         this.choice = choice;
         this.rates = rates(rateChoice);
         this.listener = listener;
-        thread = new Thread(this::run, "aqara-mic");
-        thread.setDaemon(true);
-        thread.start();
+        thread = Threads.start("aqara-mic", this::run);
     }
 
     /** Push to talk: true drops the microphone's audio instead of sending it, false sends it again. */

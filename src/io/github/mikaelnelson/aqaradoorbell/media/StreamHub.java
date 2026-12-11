@@ -32,8 +32,7 @@ public final class StreamHub implements MediaStream {
         if (running || stopped) return;  // one stream per object: a late start after stop() must not open it again
         running = true;
         hub.start();
-        Thread thread = new Thread(this::connect, "aqara-stream-start");
-        thread.setDaemon(true);
+        Thread thread = Threads.create("aqara-stream-start", this::connect);
         starter = thread;
         thread.start();
     }

@@ -146,8 +146,7 @@ public final class RtspSession {
      * stopped (a half-open connection keeps accepting the keepalives for minutes). 0 waits forever, for a backchannel.
      */
     public synchronized void start(Listener listener, String threadName, long silenceMillis) {
-        Thread thread = new Thread(() -> read(listener, silenceMillis), threadName);
-        thread.setDaemon(true);
+        Thread thread = Threads.create(threadName, () -> read(listener, silenceMillis));
         reader = thread;
         thread.start();
     }
